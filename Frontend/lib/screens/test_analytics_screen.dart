@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../providers/test_provider.dart';
 import '../models/test_model.dart';
 import '../app_theme.dart';
@@ -14,32 +15,37 @@ class TestAnalyticsScreen extends ConsumerWidget {
     final statsAsync = ref.watch(testStatsProvider);
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.bg,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.surfaceBg,
         elevation: 0,
+        surfaceTintColor: Colors.transparent,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded,
-              size: 18, color: AppColors.textPrimary),
+          icon: Icon(Icons.arrow_back_ios_new_rounded,
+              size: 18, color: context.textPri),
           onPressed: () => context.pop(),
         ),
-        title: const Text('Analytics',
-            style: TextStyle(
+        title: Text('Analytics',
+            style: GoogleFonts.outfit(
                 fontSize: 18,
                 fontWeight: FontWeight.w800,
-                color: AppColors.textPrimary)),
+                color: context.textPri)),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Divider(height: 1, color: context.divColor),
+        ),
       ),
       body: statsAsync.when(
-        loading: () => SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: Column(children: const [
+        loading: () => const SingleChildScrollView(
+          padding: EdgeInsets.all(16),
+          child: Column(children: [
             ShimmerCard(height: 80),
             ShimmerCard(height: 80),
             ShimmerCard(height: 160),
             ShimmerCard(height: 120),
           ]),
         ),
-        error: (e, _) => Center(child: Text('Error: $e')),
+        error: (e, _) => Center(child: Text('Error: $e', style: GoogleFonts.outfit(color: context.textSec))),
         data: (stats) => stats.totalTests == 0
             ? _EmptyAnalytics()
             : _AnalyticsBody(stats: stats),
@@ -51,19 +57,19 @@ class TestAnalyticsScreen extends ConsumerWidget {
 class _EmptyAnalytics extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return const Center(
+    return Center(
       child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Icon(Icons.bar_chart_rounded, size: 56, color: AppColors.textLight),
-        SizedBox(height: 16),
+        Icon(Icons.bar_chart_rounded, size: 56, color: context.textLt),
+        const SizedBox(height: 16),
         Text('No analytics yet',
-            style: TextStyle(
+            style: GoogleFonts.outfit(
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
-                color: AppColors.textSecondary)),
-        SizedBox(height: 8),
+                color: context.textSec)),
+        const SizedBox(height: 8),
         Text('Complete some tests to see your performance trends.',
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 13, color: AppColors.textLight)),
+            style: GoogleFonts.outfit(fontSize: 13, color: context.textLt)),
       ]),
     );
   }
@@ -75,13 +81,14 @@ class _AnalyticsBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = context.isDark;
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // ── Top stats ─────────────────────────────────────
-          _SectionHeader(title: 'Overview'),
+          const _SectionHeader(title: 'Overview'),
           const SizedBox(height: 10),
           GridView.count(
             crossAxisCount: 2,
@@ -89,13 +96,13 @@ class _AnalyticsBody extends StatelessWidget {
             mainAxisSpacing: 10,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            childAspectRatio: 1.8,
+            childAspectRatio: 1.45,
             children: [
               _OverviewCard(
                   label: 'Total Tests',
                   value: '${stats.totalTests}',
                   icon: Icons.quiz_outlined,
-                  color: AppColors.primary),
+                  color: isDark ? const Color(0xFF9B8DF7) : AppColors.primary),
               _OverviewCard(
                   label: 'Avg Score',
                   value: '${stats.avgScore}%',
@@ -110,23 +117,24 @@ class _AnalyticsBody extends StatelessWidget {
                   label: 'Accuracy',
                   value: '${stats.overallAccuracy}%',
                   icon: Icons.gps_fixed_rounded,
-                  color: AppColors.accentPurple),
+                  color: const Color(0xFF0EA5E9)),
             ],
           ),
           const SizedBox(height: 20),
 
           // ── Weekly progress bar chart ─────────────────────
           if (stats.weeklyProgress.isNotEmpty) ...[
-            _SectionHeader(title: 'Weekly Progress'),
+            const _SectionHeader(title: 'Weekly Progress'),
             const SizedBox(height: 10),
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: context.cardBg,
                   borderRadius: BorderRadius.circular(14),
+                  border: isDark ? Border.all(color: context.borderCol) : null,
                   boxShadow: [
                     BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.04),
+                        color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.04),
                         blurRadius: 6)
                   ]),
               child: _WeeklyChart(data: stats.weeklyProgress),
@@ -136,7 +144,7 @@ class _AnalyticsBody extends StatelessWidget {
 
           // ── Subject performance ───────────────────────────
           if (stats.subjectStats.isNotEmpty) ...[
-            _SectionHeader(title: 'Subject Performance'),
+            const _SectionHeader(title: 'Subject Performance'),
             const SizedBox(height: 10),
             ...stats.subjectStats.map((s) => _SubjectRow(stat: s)),
             const SizedBox(height: 20),
@@ -144,7 +152,7 @@ class _AnalyticsBody extends StatelessWidget {
 
           // ── Strong topics ────────────────────────────────
           if (stats.strongTopics.isNotEmpty) ...[
-            _SectionHeader(title: '💪 Strong Topics'),
+            const _SectionHeader(title: '💪 Strong Topics'),
             const SizedBox(height: 10),
             _TopicCloud(topics: stats.strongTopics, color: AppColors.accentGreen),
             const SizedBox(height: 20),
@@ -152,23 +160,24 @@ class _AnalyticsBody extends StatelessWidget {
 
           // ── Weak topics ───────────────────────────────────
           if (stats.weakTopics.isNotEmpty) ...[
-            _SectionHeader(title: '⚠️ Topics to Improve'),
+            const _SectionHeader(title: '⚠️ Topics to Improve'),
             const SizedBox(height: 10),
-            _TopicCloud(topics: stats.weakTopics, color: AppColors.accent),
+            _TopicCloud(topics: stats.weakTopics, color: const Color(0xFFEF4444)),
             const SizedBox(height: 20),
           ],
 
           // ── Score range ───────────────────────────────────
-          _SectionHeader(title: 'Score Range'),
+          const _SectionHeader(title: 'Score Range'),
           const SizedBox(height: 10),
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-                color: Colors.white,
+                color: context.cardBg,
                 borderRadius: BorderRadius.circular(14),
+                border: isDark ? Border.all(color: context.borderCol) : null,
                 boxShadow: [
                   BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.04),
+                      color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.04),
                       blurRadius: 6)
                 ]),
             child: Row(
@@ -179,17 +188,17 @@ class _AnalyticsBody extends StatelessWidget {
                     value: '${stats.highestScore}%',
                     color: AppColors.accentGreen),
                 Container(
-                    width: 1, height: 40, color: AppColors.divider),
+                    width: 1, height: 40, color: context.divColor),
                 _RangeStat(
                     label: 'Average',
                     value: '${stats.avgScore}%',
-                    color: AppColors.primary),
+                    color: isDark ? const Color(0xFF9B8DF7) : AppColors.primary),
                 Container(
-                    width: 1, height: 40, color: AppColors.divider),
+                    width: 1, height: 40, color: context.divColor),
                 _RangeStat(
                     label: 'Lowest',
                     value: '${stats.lowestScore}%',
-                    color: Colors.red.shade400),
+                    color: const Color(0xFFEF4444)),
               ],
             ),
           ),
@@ -206,10 +215,10 @@ class _SectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Text(title,
-      style: const TextStyle(
+      style: GoogleFonts.outfit(
           fontSize: 15,
           fontWeight: FontWeight.w700,
-          color: AppColors.textPrimary));
+          color: context.textPri));
 }
 
 class _OverviewCard extends StatelessWidget {
@@ -224,40 +233,54 @@ class _OverviewCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = context.isDark;
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-          color: Colors.white,
+          color: context.cardBg,
           borderRadius: BorderRadius.circular(14),
+          border: isDark ? Border.all(color: context.borderCol) : null,
           boxShadow: [
             BoxShadow(
-                color: Colors.black.withValues(alpha: 0.04), blurRadius: 6)
+                color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.04), blurRadius: 6)
           ]),
       child: Row(children: [
         Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.1),
+              color: color.withValues(alpha: isDark ? 0.2 : 0.1),
               borderRadius: BorderRadius.circular(8)),
           child: Icon(icon, color: color, size: 18),
         ),
-        const SizedBox(width: 10),
-        Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(value,
-              style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w900,
-                  color: color)),
-          Text(label,
-              style: const TextStyle(
-                  fontSize: 10, color: AppColors.textSecondary)),
-        ]),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(value,
+                    style: GoogleFonts.outfit(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w900,
+                        color: color)),
+              ),
+              Text(label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.outfit(
+                      fontSize: 10, color: context.textSec)),
+            ],
+          ),
+        ),
       ]),
     );
   }
 }
 
-// ── Weekly bar chart (simple, no external dep) ─────────────────────────────────
+// ── Weekly bar chart ──────────────────────────────────────────────────────────
 class _WeeklyChart extends StatelessWidget {
   final List<WeeklyProgress> data;
   const _WeeklyChart({required this.data});
@@ -268,6 +291,7 @@ class _WeeklyChart extends StatelessWidget {
     final maxScore =
         last8.fold<int>(0, (m, w) => w.avgScore > m ? w.avgScore : m);
     final scale = maxScore > 0 ? maxScore.toDouble() : 100.0;
+    final isDark = context.isDark;
 
     return Column(
       children: [
@@ -281,24 +305,24 @@ class _WeeklyChart extends StatelessWidget {
               final clr = w.avgScore >= 70
                   ? AppColors.accentGreen
                   : w.avgScore >= 50
-                      ? AppColors.primary
-                      : AppColors.accent;
+                      ? (isDark ? const Color(0xFF9B8DF7) : AppColors.primary)
+                      : const Color(0xFFEF4444);
               return Expanded(
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
                     if (w.count > 0)
                       Text('${w.avgScore}',
-                          style: const TextStyle(
+                          style: GoogleFonts.outfit(
                               fontSize: 8,
                               fontWeight: FontWeight.w700,
-                              color: AppColors.textSecondary)),
+                              color: context.textSec)),
                     const SizedBox(height: 2),
                     Container(
                       height: h.clamp(4.0, 80.0),
                       margin: const EdgeInsets.symmetric(horizontal: 2),
                       decoration: BoxDecoration(
-                        color: w.count > 0 ? clr : AppColors.divider,
+                        color: w.count > 0 ? clr : context.surfaceBg,
                         borderRadius: const BorderRadius.vertical(
                             top: Radius.circular(4)),
                       ),
@@ -316,9 +340,9 @@ class _WeeklyChart extends StatelessWidget {
               .map((w) => Expanded(
                     child: Text(w.week,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
+                        style: GoogleFonts.outfit(
                             fontSize: 9,
-                            color: AppColors.textSecondary)),
+                            color: context.textSec)),
                   ))
               .toList(),
         ),
@@ -333,36 +357,38 @@ class _SubjectRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = context.isDark;
     final clr = stat.avgScore >= 70
         ? AppColors.accentGreen
         : stat.avgScore >= 50
-            ? AppColors.primary
-            : AppColors.accent;
+            ? (isDark ? const Color(0xFF9B8DF7) : AppColors.primary)
+            : const Color(0xFFEF4444);
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-          color: Colors.white,
+          color: context.cardBg,
           borderRadius: BorderRadius.circular(12),
+          border: isDark ? Border.all(color: context.borderCol) : null,
           boxShadow: [
             BoxShadow(
-                color: Colors.black.withValues(alpha: 0.04), blurRadius: 6)
+                color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.04), blurRadius: 6)
           ]),
       child: Column(children: [
         Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
           Expanded(
             child: Text(stat.subject,
-                style: const TextStyle(
+                style: GoogleFonts.outfit(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary)),
+                    color: context.textPri)),
           ),
           Text('${stat.count} test${stat.count != 1 ? 's' : ''}',
-              style: const TextStyle(
-                  fontSize: 11, color: AppColors.textSecondary)),
+              style: GoogleFonts.outfit(
+                  fontSize: 11, color: context.textSec)),
           const SizedBox(width: 12),
           Text('${stat.avgScore}%',
-              style: TextStyle(
+              style: GoogleFonts.outfit(
                   fontWeight: FontWeight.w800, fontSize: 14, color: clr)),
         ]),
         const SizedBox(height: 6),
@@ -370,7 +396,7 @@ class _SubjectRow extends StatelessWidget {
           borderRadius: BorderRadius.circular(4),
           child: LinearProgressIndicator(
             value: stat.avgScore / 100,
-            backgroundColor: clr.withValues(alpha: 0.1),
+            backgroundColor: clr.withValues(alpha: isDark ? 0.2 : 0.1),
             valueColor: AlwaysStoppedAnimation(clr),
             minHeight: 6,
           ),
@@ -379,8 +405,8 @@ class _SubjectRow extends StatelessWidget {
         Align(
           alignment: Alignment.centerRight,
           child: Text('Best: ${stat.bestScore}%',
-              style: const TextStyle(
-                  fontSize: 10, color: AppColors.textSecondary)),
+              style: GoogleFonts.outfit(
+                  fontSize: 10, color: context.textSec)),
         ),
       ]),
     );
@@ -394,6 +420,7 @@ class _TopicCloud extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = context.isDark;
     return Wrap(
       spacing: 8,
       runSpacing: 8,
@@ -402,13 +429,13 @@ class _TopicCloud extends StatelessWidget {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.1),
+                  color: color.withValues(alpha: isDark ? 0.18 : 0.1),
                   borderRadius: BorderRadius.circular(20),
                   border:
-                      Border.all(color: color.withValues(alpha: 0.3)),
+                      Border.all(color: color.withValues(alpha: isDark ? 0.4 : 0.3)),
                 ),
                 child: Text(t,
-                    style: TextStyle(
+                    style: GoogleFonts.outfit(
                         fontSize: 12,
                         color: color,
                         fontWeight: FontWeight.w600)),
@@ -427,10 +454,10 @@ class _RangeStat extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Column(children: [
         Text(value,
-            style: TextStyle(
+            style: GoogleFonts.outfit(
                 fontSize: 22, fontWeight: FontWeight.w900, color: color)),
         Text(label,
-            style: const TextStyle(
-                fontSize: 11, color: AppColors.textSecondary)),
+            style: GoogleFonts.outfit(
+                fontSize: 11, color: context.textSec)),
       ]);
 }

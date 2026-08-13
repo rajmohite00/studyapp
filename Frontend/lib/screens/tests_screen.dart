@@ -14,24 +14,25 @@ class TestsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final statsAsync   = ref.watch(testStatsProvider);
     final historyAsync = ref.watch(testHistoryProvider);
+    final isDark       = context.isDark;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.bg,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.surfaceBg,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         centerTitle: true,
         title: Text('Tests', style: GoogleFonts.outfit(
-            fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+            fontSize: 18, fontWeight: FontWeight.w700, color: context.textPri)),
         actions: [
           IconButton(
-            icon: const Icon(Icons.history_rounded, color: AppColors.textSecondary),
+            icon: Icon(Icons.history_rounded, color: context.textSec),
             onPressed: () => context.push('/tests/history'),
           ),
         ],
-        bottom: const PreferredSize(preferredSize: Size.fromHeight(1),
-            child: Divider(height: 1, color: Color(0xFFF0F0F5))),
+        bottom: PreferredSize(preferredSize: const Size.fromHeight(1),
+            child: Divider(height: 1, color: context.divColor)),
       ),
       body: RefreshIndicator(
         color: AppColors.primary,
@@ -48,7 +49,7 @@ class TestsScreen extends ConsumerWidget {
             const SizedBox(height: 24),
 
             // ── Performance Overview ──────────────────────
-            _SectionHeader('Performance Overview'),
+            const _SectionHeader('Performance Overview'),
             const SizedBox(height: 12),
             statsAsync.when(
               loading: () => const ShimmerStatRow(),
@@ -63,7 +64,7 @@ class TestsScreen extends ConsumerWidget {
               error: (_, __) => const SizedBox(),
               data: (stats) => stats.weakTopics.isNotEmpty
                   ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      _SectionHeader('Needs Focus'),
+                      const _SectionHeader('Needs Focus'),
                       const SizedBox(height: 12),
                       _NeedsFocusCard(topics: stats.weakTopics),
                       const SizedBox(height: 24),
@@ -73,32 +74,38 @@ class TestsScreen extends ConsumerWidget {
 
             // ── Recent History ────────────────────────────
             historyAsync.when(
-              loading: () => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              loading: () => const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 _SectionHeader('Recent History'),
-                const SizedBox(height: 10),
-                const ShimmerCard(height: 70),
-                const ShimmerCard(height: 70),
-                const ShimmerCard(height: 70),
+                SizedBox(height: 10),
+                ShimmerCard(height: 70),
+                ShimmerCard(height: 70),
+                ShimmerCard(height: 70),
               ]),
               error: (_, __) => const SizedBox(),
               data: (tests) {
                 if (tests.isEmpty) return const SizedBox();
                 return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                    _SectionHeader('Recent History'),
+                    const _SectionHeader('Recent History'),
                     GestureDetector(
                       onTap: () => context.push('/tests/history'),
                       child: Text('View All', style: GoogleFonts.outfit(fontSize: 13,
-                          color: AppColors.primary, fontWeight: FontWeight.w600)),
+                          color: isDark ? const Color(0xFF9B8DF7) : AppColors.primary, fontWeight: FontWeight.w600)),
                     ),
                   ]),
                   const SizedBox(height: 12),
                   Container(
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: context.cardBg,
                       borderRadius: BorderRadius.circular(18),
-                      boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.04),
-                          blurRadius: 10, offset: const Offset(0, 3))],
+                      border: isDark ? Border.all(color: context.borderCol) : null,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.04),
+                          blurRadius: 10,
+                          offset: const Offset(0, 3),
+                        )
+                      ],
                     ),
                     child: Column(
                       children: tests.take(4).toList().asMap().entries.map((e) {
@@ -107,7 +114,7 @@ class TestsScreen extends ConsumerWidget {
                           _HistoryRow(test: e.value,
                               onTap: () => context.push('/tests/report/${e.value.id}')),
                           if (!isLast)
-                            const Divider(height: 1, indent: 16, color: Color(0xFFF3F3F7)),
+                            Divider(height: 1, indent: 16, color: context.divColor),
                         ]);
                       }).toList(),
                     ),
@@ -179,7 +186,7 @@ class _SectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text(text,
       style: GoogleFonts.outfit(fontSize: 17, fontWeight: FontWeight.w700,
-          color: AppColors.textPrimary));
+          color: context.textPri));
 }
 
 // ── Performance Grid ──────────────────────────────────────────────────────────
@@ -197,7 +204,7 @@ class _PerfGrid extends StatelessWidget {
     ];
     return GridView.count(
       crossAxisCount: 2, crossAxisSpacing: 12, mainAxisSpacing: 12,
-      childAspectRatio: 1.5, shrinkWrap: true,
+      childAspectRatio: 1.25, shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       children: cards.map((c) => _PerfCard(
         icon: c.$1, value: c.$2, label: c.$3, color: c.$4,
@@ -215,28 +222,43 @@ class _PerfCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = context.isDark;
     return GestureDetector(
       onTap: () => context.push('/tests/analytics'),
       child: Container(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: context.cardBg,
           borderRadius: BorderRadius.circular(16),
-          boxShadow: [BoxShadow(color: color.withValues(alpha: 0.08),
-              blurRadius: 10, offset: const Offset(0, 3))],
+          border: isDark ? Border.all(color: context.borderCol) : null,
+          boxShadow: [
+            BoxShadow(
+              color: color.withValues(alpha: isDark ? 0.16 : 0.08),
+              blurRadius: 10,
+              offset: const Offset(0, 3),
+            )
+          ],
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Container(
             width: 36, height: 36,
-            decoration: BoxDecoration(color: color.withValues(alpha: 0.12),
+            decoration: BoxDecoration(
+                color: color.withValues(alpha: isDark ? 0.22 : 0.12),
                 borderRadius: BorderRadius.circular(10)),
             child: Icon(icon, color: color, size: 18),
           ),
           const Spacer(),
-          Text(value, style: GoogleFonts.outfit(fontSize: 24,
-              fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
-          Text(label, style: GoogleFonts.outfit(fontSize: 11,
-              color: AppColors.textSecondary)),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(value, style: GoogleFonts.outfit(fontSize: 22,
+                fontWeight: FontWeight.w800, color: context.textPri)),
+          ),
+          Text(label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: GoogleFonts.outfit(fontSize: 11,
+                  color: context.textSec)),
         ]),
       ),
     );
@@ -250,21 +272,27 @@ class _NeedsFocusCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = context.isDark;
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.cardBg,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFFFE4E4)),
-        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 10, offset: const Offset(0, 3))],
+        border: Border.all(color: isDark ? const Color(0xFF552222) : const Color(0xFFFFE4E4)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.04),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
+          )
+        ],
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           const Icon(Icons.warning_amber_rounded, color: Color(0xFFEF4444), size: 18),
           const SizedBox(width: 8),
           Text('These topics need attention', style: GoogleFonts.outfit(
-              fontSize: 13, color: AppColors.textSecondary)),
+              fontSize: 13, color: context.textSec)),
         ]),
         const SizedBox(height: 12),
         Wrap(
@@ -272,9 +300,9 @@ class _NeedsFocusCard extends StatelessWidget {
           children: topics.take(5).map((t) => Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             decoration: BoxDecoration(
-              color: const Color(0xFFFFF0F0),
+              color: isDark ? const Color(0xFF2C1515) : const Color(0xFFFFF0F0),
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: const Color(0xFFEF4444).withValues(alpha: 0.25)),
+              border: Border.all(color: const Color(0xFFEF4444).withValues(alpha: isDark ? 0.4 : 0.25)),
             ),
             child: Text(t, style: GoogleFonts.outfit(fontSize: 12,
                 fontWeight: FontWeight.w600, color: const Color(0xFFEF4444))),
@@ -306,7 +334,7 @@ class _HistoryRow extends StatelessWidget {
           Container(
             width: 42, height: 42,
             decoration: BoxDecoration(
-              color: _scoreColor.withValues(alpha: 0.10),
+              color: _scoreColor.withValues(alpha: context.isDark ? 0.2 : 0.10),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Center(child: Text(test.grade, style: GoogleFonts.outfit(
@@ -315,16 +343,16 @@ class _HistoryRow extends StatelessWidget {
           const SizedBox(width: 12),
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(test.subject, style: GoogleFonts.outfit(fontSize: 13,
-                fontWeight: FontWeight.w700, color: AppColors.textPrimary),
+                fontWeight: FontWeight.w700, color: context.textPri),
                 maxLines: 1, overflow: TextOverflow.ellipsis),
             Text('${test.totalQuestions} Qs  ·  ${_fmtDate(test.submittedAt)}',
-                style: GoogleFonts.outfit(fontSize: 11, color: AppColors.textSecondary)),
+                style: GoogleFonts.outfit(fontSize: 11, color: context.textSec)),
           ])),
           Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
             Text('${test.percentage}%', style: GoogleFonts.outfit(
                 fontSize: 15, fontWeight: FontWeight.w800, color: _scoreColor)),
             Text('Score', style: GoogleFonts.outfit(fontSize: 10,
-                color: AppColors.textSecondary)),
+                color: context.textSec)),
           ]),
         ]),
       ),

@@ -13,26 +13,29 @@ class ProfileScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(authStateProvider).user;
     final statsAsync = ref.watch(testStatsProvider);
+    final isDark = context.isDark;
 
     if (user == null) {
-      return const Scaffold(backgroundColor: AppColors.background,
-        body: Center(child: CircularProgressIndicator(color: AppColors.primary)));
+      return Scaffold(
+        backgroundColor: context.bg,
+        body: const Center(child: CircularProgressIndicator(color: AppColors.primary)),
+      );
     }
 
     final initials = user.name.split(' ')
         .map((w) => w.isEmpty ? '' : w[0].toUpperCase()).take(2).join();
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.bg,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.surfaceBg,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         centerTitle: true,
         title: Text('Profile', style: GoogleFonts.outfit(
-            fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
-        bottom: const PreferredSize(preferredSize: Size.fromHeight(1),
-            child: Divider(height: 1, color: Color(0xFFF0F0F5))),
+            fontSize: 18, fontWeight: FontWeight.w700, color: context.textPri)),
+        bottom: PreferredSize(preferredSize: const Size.fromHeight(1),
+            child: Divider(height: 1, color: context.divColor)),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(16, 24, 16, 40),
@@ -44,8 +47,13 @@ class ProfileScreen extends ConsumerWidget {
               decoration: BoxDecoration(
                 gradient: AppColors.heroGradient,
                 shape: BoxShape.circle,
-                boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.25),
-                    blurRadius: 16, offset: const Offset(0, 6))],
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.primary.withValues(alpha: isDark ? 0.4 : 0.25),
+                    blurRadius: 16,
+                    offset: const Offset(0, 6),
+                  )
+                ],
               ),
               child: Center(child: Text(initials, style: GoogleFonts.outfit(
                   fontSize: 30, fontWeight: FontWeight.w800, color: Colors.white))),
@@ -57,24 +65,29 @@ class ProfileScreen extends ConsumerWidget {
                 child: Container(
                   width: 28, height: 28,
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: context.cardBg,
                     shape: BoxShape.circle,
-                    border: Border.all(color: const Color(0xFFF0EEF8), width: 2),
-                    boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.10),
-                        blurRadius: 6, offset: const Offset(0, 2))],
+                    border: Border.all(color: context.surfaceBg, width: 2),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.10),
+                        blurRadius: 6,
+                        offset: const Offset(0, 2),
+                      )
+                    ],
                   ),
-                  child: const Icon(Icons.edit_rounded,
-                      size: 14, color: AppColors.primary),
+                  child: Icon(Icons.edit_rounded,
+                      size: 14, color: isDark ? const Color(0xFF9B8DF7) : AppColors.primary),
                 ),
               ),
             ),
           ]),
           const SizedBox(height: 14),
           Text(user.name, style: GoogleFonts.outfit(
-              fontSize: 20, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+              fontSize: 20, fontWeight: FontWeight.w800, color: context.textPri)),
           const SizedBox(height: 4),
           Text(user.email, style: GoogleFonts.outfit(
-              fontSize: 13, color: AppColors.textSecondary)),
+              fontSize: 13, color: context.textSec)),
           const SizedBox(height: 12),
           // Tags
           Wrap(spacing: 8, alignment: WrapAlignment.center, children: [
@@ -91,10 +104,16 @@ class ProfileScreen extends ConsumerWidget {
             error: (_, __) => const SizedBox(),
             data: (stats) => Container(
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: context.cardBg,
                 borderRadius: BorderRadius.circular(18),
-                boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.04),
-                    blurRadius: 10, offset: const Offset(0, 3))],
+                border: isDark ? Border.all(color: context.borderCol) : null,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.04),
+                    blurRadius: 10,
+                    offset: const Offset(0, 3),
+                  )
+                ],
               ),
               child: Row(children: [
                 Expanded(child: Padding(
@@ -102,29 +121,29 @@ class ProfileScreen extends ConsumerWidget {
                   child: Column(children: [
                     Text('${stats.totalTests * 2}h',
                         style: GoogleFonts.outfit(fontSize: 22,
-                            fontWeight: FontWeight.w800, color: AppColors.primary)),
+                            fontWeight: FontWeight.w800, color: isDark ? const Color(0xFF9B8DF7) : AppColors.primary)),
                     Text('Hours Studied', style: GoogleFonts.outfit(
-                        fontSize: 12, color: AppColors.textSecondary)),
+                        fontSize: 12, color: context.textSec)),
                   ]),
                 )),
-                Container(width: 1, height: 44, color: const Color(0xFFF0EEF8)),
+                Container(width: 1, height: 44, color: context.divColor),
                 Expanded(child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 20),
                   child: Column(children: [
                     Text('${stats.totalTests}', style: GoogleFonts.outfit(
-                        fontSize: 22, fontWeight: FontWeight.w800, color: AppColors.primary)),
+                        fontSize: 22, fontWeight: FontWeight.w800, color: isDark ? const Color(0xFF9B8DF7) : AppColors.primary)),
                     Text('Tests Taken', style: GoogleFonts.outfit(
-                        fontSize: 12, color: AppColors.textSecondary)),
+                        fontSize: 12, color: context.textSec)),
                   ]),
                 )),
-                Container(width: 1, height: 44, color: const Color(0xFFF0EEF8)),
+                Container(width: 1, height: 44, color: context.divColor),
                 Expanded(child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 20),
                   child: Column(children: [
                     Text('${stats.avgScore}%', style: GoogleFonts.outfit(
-                        fontSize: 22, fontWeight: FontWeight.w800, color: AppColors.primary)),
+                        fontSize: 22, fontWeight: FontWeight.w800, color: isDark ? const Color(0xFF9B8DF7) : AppColors.primary)),
                     Text('Avg Score', style: GoogleFonts.outfit(
-                        fontSize: 12, color: AppColors.textSecondary)),
+                        fontSize: 12, color: context.textSec)),
                   ]),
                 )),
               ]),
@@ -155,10 +174,10 @@ class ProfileScreen extends ConsumerWidget {
             child: Container(
               width: double.infinity, height: 52,
               decoration: BoxDecoration(
-                color: const Color(0xFFFFF0F0),
+                color: isDark ? const Color(0xFF2C1515) : const Color(0xFFFFF0F0),
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
-                    color: const Color(0xFFEF4444).withValues(alpha: 0.30), width: 1.5),
+                    color: const Color(0xFFEF4444).withValues(alpha: isDark ? 0.45 : 0.30), width: 1.5),
               ),
               child: Center(child: Row(mainAxisSize: MainAxisSize.min, children: [
                 const Icon(Icons.logout_rounded, color: Color(0xFFEF4444), size: 20),
@@ -171,7 +190,7 @@ class ProfileScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 12),
           Text('StudyCoach AI  v1.0.0', style: GoogleFonts.outfit(
-              fontSize: 11, color: AppColors.textLight)),
+              fontSize: 11, color: context.textLt)),
         ]),
       ),
     );
@@ -181,22 +200,23 @@ class ProfileScreen extends ConsumerWidget {
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
+        backgroundColor: context.cardBg,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text('Log Out?', style: GoogleFonts.outfit(
-            fontWeight: FontWeight.w800, fontSize: 18)),
+            fontWeight: FontWeight.w800, fontSize: 18, color: context.textPri)),
         content: Text('You\'ll need to sign in again to access your account.',
-            style: GoogleFonts.outfit(color: AppColors.textSecondary, fontSize: 14)),
+            style: GoogleFonts.outfit(color: context.textSec, fontSize: 14)),
         actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         actions: [
           OutlinedButton(
             onPressed: () => Navigator.pop(context),
             style: OutlinedButton.styleFrom(
-              side: const BorderSide(color: AppColors.divider),
+              side: BorderSide(color: context.divColor),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
             ),
             child: Text('Cancel', style: GoogleFonts.outfit(
-                color: AppColors.textPrimary, fontWeight: FontWeight.w600)),
+                color: context.textPri, fontWeight: FontWeight.w600)),
           ),
           ElevatedButton(
             onPressed: () async {
@@ -225,58 +245,70 @@ class _Tag extends StatelessWidget {
   final bool filled;
   const _Tag({required this.label, required this.filled});
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-    decoration: BoxDecoration(
-      color: filled ? AppColors.primary : Colors.transparent,
-      borderRadius: BorderRadius.circular(20),
-      border: Border.all(color: filled ? AppColors.primary : const Color(0xFFE8E6F0)),
-    ),
-    child: Text(label, style: GoogleFonts.outfit(fontSize: 12,
-        fontWeight: FontWeight.w600,
-        color: filled ? Colors.white : AppColors.textSecondary)),
-  );
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+      decoration: BoxDecoration(
+        color: filled ? AppColors.primary : Colors.transparent,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: filled ? AppColors.primary : context.divColor),
+      ),
+      child: Text(label, style: GoogleFonts.outfit(fontSize: 12,
+          fontWeight: FontWeight.w600,
+          color: filled ? Colors.white : context.textSec)),
+    );
+  }
 }
 
 class _MenuCard extends StatelessWidget {
   final List<_MI> items;
   const _MenuCard({required this.items});
   @override
-  Widget build(BuildContext context) => Container(
-    decoration: BoxDecoration(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(18),
-      boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.04),
-          blurRadius: 10, offset: const Offset(0, 3))],
-    ),
-    child: Column(
-      children: items.asMap().entries.map((e) {
-        final isLast = e.key == items.length - 1;
-        return Column(children: [
-          InkWell(
-            onTap: e.value.onTap,
-            borderRadius: BorderRadius.circular(18),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-              child: Row(children: [
-                Container(
-                  width: 38, height: 38,
-                  decoration: BoxDecoration(
-                      color: AppColors.primaryLight, borderRadius: BorderRadius.circular(11)),
-                  child: Icon(e.value.icon, size: 18, color: AppColors.primary),
-                ),
-                const SizedBox(width: 14),
-                Expanded(child: Text(e.value.label, style: GoogleFonts.outfit(
-                    fontSize: 14, fontWeight: FontWeight.w500, color: AppColors.textPrimary))),
-                const Icon(Icons.chevron_right_rounded, size: 18, color: AppColors.textLight),
-              ]),
+  Widget build(BuildContext context) {
+    final isDark = context.isDark;
+    return Container(
+      decoration: BoxDecoration(
+        color: context.cardBg,
+        borderRadius: BorderRadius.circular(18),
+        border: isDark ? Border.all(color: context.borderCol) : null,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.04),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
+          )
+        ],
+      ),
+      child: Column(
+        children: items.asMap().entries.map((e) {
+          final isLast = e.key == items.length - 1;
+          return Column(children: [
+            InkWell(
+              onTap: e.value.onTap,
+              borderRadius: BorderRadius.circular(18),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                child: Row(children: [
+                  Container(
+                    width: 38, height: 38,
+                    decoration: BoxDecoration(
+                        color: isDark ? AppColors.primary.withValues(alpha: 0.22) : AppColors.primaryLight,
+                        borderRadius: BorderRadius.circular(11)),
+                    child: Icon(e.value.icon, size: 18, color: isDark ? const Color(0xFF9B8DF7) : AppColors.primary),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(child: Text(e.value.label, style: GoogleFonts.outfit(
+                      fontSize: 14, fontWeight: FontWeight.w500, color: context.textPri))),
+                  Icon(Icons.chevron_right_rounded, size: 18, color: context.textLt),
+                ]),
+              ),
             ),
-          ),
-          if (!isLast) const Divider(height: 1, indent: 68, color: Color(0xFFF5F5FA)),
-        ]);
-      }).toList(),
-    ),
-  );
+            if (!isLast) Divider(height: 1, indent: 68, color: context.divColor),
+          ]);
+        }).toList(),
+      ),
+    );
+  }
 }
 
 class _MI {

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../app_theme.dart';
 
 class OtpScreen extends StatefulWidget {
@@ -27,7 +28,6 @@ class _OtpScreenState extends State<OtpScreen> {
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _loading = true);
-    // Simulate API call — replace with real auth service call
     await Future.delayed(const Duration(milliseconds: 800));
     if (mounted) {
       setState(() => _loading = false);
@@ -42,8 +42,10 @@ class _OtpScreenState extends State<OtpScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = context.isDark;
+
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: context.bg,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -59,10 +61,11 @@ class _OtpScreenState extends State<OtpScreen> {
                   child: Container(
                     width: 40, height: 40,
                     decoration: BoxDecoration(
-                        color: const Color(0xFFF5F5F8),
-                        borderRadius: BorderRadius.circular(10)),
-                    child: const Icon(Icons.arrow_back_rounded,
-                        size: 20, color: AppColors.textPrimary),
+                        color: context.cardBg,
+                        borderRadius: BorderRadius.circular(10),
+                        border: isDark ? Border.all(color: context.borderCol) : null),
+                    child: Icon(Icons.arrow_back_rounded,
+                        size: 20, color: context.textPri),
                   ),
                 ),
                 const SizedBox(height: 36),
@@ -77,36 +80,36 @@ class _OtpScreenState extends State<OtpScreen> {
                       color: Colors.white, size: 26),
                 ),
                 const SizedBox(height: 20),
-                const Text('Check your email',
-                    style: TextStyle(
+                Text('Check your email',
+                    style: GoogleFonts.outfit(
                         fontSize: 28,
                         fontWeight: FontWeight.w800,
-                        color: AppColors.textPrimary,
+                        color: context.textPri,
                         letterSpacing: -0.5)),
                 const SizedBox(height: 8),
                 Text(
                   'We sent a 6-digit code to\n${widget.email}',
-                  style: const TextStyle(
+                  style: GoogleFonts.outfit(
                       fontSize: 14,
-                      color: AppColors.textSecondary,
+                      color: context.textSec,
                       height: 1.5),
                 ),
                 const SizedBox(height: 36),
 
                 // OTP field
-                const _Label('6-digit OTP code'),
+                _Label('6-digit OTP code', color: context.textPri),
                 const SizedBox(height: 8),
                 TextFormField(
                   controller: _otpCtrl,
                   keyboardType: TextInputType.number,
                   maxLength: 6,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
+                  style: GoogleFonts.outfit(
                       fontSize: 22,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 8,
-                      color: AppColors.textPrimary),
-                  decoration: _inputDeco('• • • • • •', Icons.pin_outlined)
+                      color: context.textPri),
+                  decoration: _inputDeco(context, '• • • • • •', Icons.pin_outlined)
                       .copyWith(counterText: '', prefixIcon: null,
                           contentPadding: const EdgeInsets.symmetric(
                               horizontal: 16, vertical: 16)),
@@ -117,14 +120,16 @@ class _OtpScreenState extends State<OtpScreen> {
                 const SizedBox(height: 20),
 
                 // New password
-                const _Label('New password'),
+                _Label('New password', color: context.textPri),
                 const SizedBox(height: 8),
                 TextFormField(
                   controller: _passCtrl,
                   obscureText: _obscure,
                   textInputAction: TextInputAction.done,
                   onFieldSubmitted: (_) => _submit(),
+                  style: GoogleFonts.outfit(fontSize: 14, color: context.textPri),
                   decoration: _inputDeco(
+                      context,
                       'Min 8 characters', Icons.lock_outlined,
                       suffix: IconButton(
                         icon: Icon(
@@ -132,7 +137,7 @@ class _OtpScreenState extends State<OtpScreen> {
                               ? Icons.visibility_off_outlined
                               : Icons.visibility_outlined,
                           size: 20,
-                          color: AppColors.textSecondary,
+                          color: context.textSec,
                         ),
                         onPressed: () =>
                             setState(() => _obscure = !_obscure),
@@ -161,8 +166,8 @@ class _OtpScreenState extends State<OtpScreen> {
                             width: 20, height: 20,
                             child: CircularProgressIndicator(
                                 strokeWidth: 2, color: Colors.white))
-                        : const Text('Reset Password',
-                            style: TextStyle(
+                        : Text('Reset Password',
+                            style: GoogleFonts.outfit(
                                 fontSize: 16, fontWeight: FontWeight.w700)),
                   ),
                 ),
@@ -170,10 +175,10 @@ class _OtpScreenState extends State<OtpScreen> {
                 Center(
                   child: GestureDetector(
                     onTap: () => context.pop(),
-                    child: const Text('Back to login',
-                        style: TextStyle(
+                    child: Text('Back to login',
+                        style: GoogleFonts.outfit(
                             fontSize: 13,
-                            color: AppColors.primary,
+                            color: isDark ? const Color(0xFF9B8DF7) : AppColors.primary,
                             fontWeight: FontWeight.w600)),
                   ),
                 ),
@@ -186,21 +191,21 @@ class _OtpScreenState extends State<OtpScreen> {
     );
   }
 
-  InputDecoration _inputDeco(String hint, IconData icon, {Widget? suffix}) =>
+  InputDecoration _inputDeco(BuildContext context, String hint, IconData icon, {Widget? suffix}) =>
       InputDecoration(
         hintText: hint,
-        hintStyle: const TextStyle(color: AppColors.textLight, fontSize: 14),
-        prefixIcon: Icon(icon, size: 20, color: AppColors.textSecondary),
+        hintStyle: GoogleFonts.outfit(color: context.textLt, fontSize: 14),
+        prefixIcon: Icon(icon, size: 20, color: context.textSec),
         suffixIcon: suffix,
         filled: true,
-        fillColor: const Color(0xFFF7F7FA),
+        fillColor: context.cardBg,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFFE8E8EE)),
+          borderSide: BorderSide(color: context.borderCol),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFFE8E8EE)),
+          borderSide: BorderSide(color: context.borderCol),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
@@ -208,12 +213,12 @@ class _OtpScreenState extends State<OtpScreen> {
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFFE53E3E)),
+          borderSide: const BorderSide(color: Color(0xFFEF4444)),
         ),
         focusedErrorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide:
-              const BorderSide(color: Color(0xFFE53E3E), width: 1.5),
+              const BorderSide(color: Color(0xFFEF4444), width: 1.5),
         ),
         contentPadding:
             const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
@@ -222,11 +227,12 @@ class _OtpScreenState extends State<OtpScreen> {
 
 class _Label extends StatelessWidget {
   final String text;
-  const _Label(this.text);
+  final Color color;
+  const _Label(this.text, {required this.color});
   @override
   Widget build(BuildContext context) => Text(text,
-      style: const TextStyle(
+      style: GoogleFonts.outfit(
           fontSize: 13,
           fontWeight: FontWeight.w600,
-          color: AppColors.textPrimary));
+          color: color));
 }

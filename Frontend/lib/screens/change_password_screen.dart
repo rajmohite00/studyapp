@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../services/auth_service.dart';
 import '../app_theme.dart';
 
@@ -64,25 +65,27 @@ class _ChangePasswordScreenState
 
   @override
   Widget build(BuildContext context) {
+    final isDark = context.isDark;
+
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: context.bg,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.surfaceBg,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded,
-              size: 18, color: AppColors.textPrimary),
+          icon: Icon(Icons.arrow_back_ios_new_rounded,
+              size: 18, color: context.textPri),
           onPressed: () => context.pop(),
         ),
-        title: const Text('Change Password',
-            style: TextStyle(
+        title: Text('Change Password',
+            style: GoogleFonts.outfit(
                 fontSize: 17,
                 fontWeight: FontWeight.w700,
-                color: AppColors.textPrimary)),
-        bottom: const PreferredSize(
-          preferredSize: Size.fromHeight(1),
-          child: Divider(height: 1, color: Color(0xFFEEEEEE)),
+                color: context.textPri)),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Divider(height: 1, color: context.divColor),
         ),
       ),
       body: SingleChildScrollView(
@@ -93,28 +96,29 @@ class _ChangePasswordScreenState
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const SizedBox(height: 8),
-              const Text('Update your password',
-                  style: TextStyle(
+              Text('Update your password',
+                  style: GoogleFonts.outfit(
                       fontSize: 22,
                       fontWeight: FontWeight.w800,
-                      color: AppColors.textPrimary,
+                      color: context.textPri,
                       letterSpacing: -0.4)),
               const SizedBox(height: 6),
-              const Text('Choose a strong password with at least 8 characters.',
-                  style: TextStyle(
+              Text('Choose a strong password with at least 8 characters.',
+                  style: GoogleFonts.outfit(
                       fontSize: 14,
-                      color: AppColors.textSecondary,
+                      color: context.textSec,
                       height: 1.4)),
               const SizedBox(height: 32),
 
               // Current password
-              const _Label('Current password'),
+              _Label('Current password', color: context.textPri),
               const SizedBox(height: 8),
               TextFormField(
                 controller: _currentCtrl,
                 obscureText: _obscureCurrent,
                 textInputAction: TextInputAction.next,
-                decoration: _inputDeco('Enter current password',
+                style: GoogleFonts.outfit(fontSize: 14, color: context.textPri),
+                decoration: _inputDeco(context, 'Enter current password',
                     Icons.lock_outline_rounded,
                     suffix: _EyeBtn(
                       obscure: _obscureCurrent,
@@ -127,13 +131,14 @@ class _ChangePasswordScreenState
               const SizedBox(height: 20),
 
               // New password
-              const _Label('New password'),
+              _Label('New password', color: context.textPri),
               const SizedBox(height: 8),
               TextFormField(
                 controller: _newCtrl,
                 obscureText: _obscureNew,
                 textInputAction: TextInputAction.next,
-                decoration: _inputDeco(
+                style: GoogleFonts.outfit(fontSize: 14, color: context.textPri),
+                decoration: _inputDeco(context,
                     'Min 8 characters', Icons.lock_rounded,
                     suffix: _EyeBtn(
                       obscure: _obscureNew,
@@ -153,14 +158,15 @@ class _ChangePasswordScreenState
               const SizedBox(height: 20),
 
               // Confirm
-              const _Label('Confirm new password'),
+              _Label('Confirm new password', color: context.textPri),
               const SizedBox(height: 8),
               TextFormField(
                 controller: _confirmCtrl,
                 obscureText: _obscureConfirm,
+                style: GoogleFonts.outfit(fontSize: 14, color: context.textPri),
                 textInputAction: TextInputAction.done,
                 onFieldSubmitted: (_) => _submit(),
-                decoration: _inputDeco('Re-enter new password',
+                decoration: _inputDeco(context, 'Re-enter new password',
                     Icons.check_circle_outline_rounded,
                     suffix: _EyeBtn(
                       obscure: _obscureConfirm,
@@ -177,11 +183,11 @@ class _ChangePasswordScreenState
                 Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFFF0F0),
+                    color: isDark ? const Color(0xFF2C1515) : const Color(0xFFFFF0F0),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
                         color: const Color(0xFFE53E3E)
-                            .withValues(alpha: 0.3)),
+                            .withValues(alpha: isDark ? 0.45 : 0.3)),
                   ),
                   child: Row(children: [
                     const Icon(Icons.error_outline_rounded,
@@ -189,9 +195,9 @@ class _ChangePasswordScreenState
                     const SizedBox(width: 10),
                     Expanded(
                         child: Text(_errorMsg!,
-                            style: const TextStyle(
+                            style: GoogleFonts.outfit(
                                 fontSize: 13,
-                                color: Color(0xFFE53E3E)))),
+                                color: const Color(0xFFE53E3E)))),
                   ]),
                 ),
                 const SizedBox(height: 16),
@@ -202,21 +208,21 @@ class _ChangePasswordScreenState
                 Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF0FDF4),
+                    color: isDark ? const Color(0xFF122C20) : const Color(0xFFF0FDF4),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
                         color: const Color(0xFF059669)
-                            .withValues(alpha: 0.3)),
+                            .withValues(alpha: isDark ? 0.45 : 0.3)),
                   ),
-                  child: const Row(children: [
-                    Icon(Icons.check_circle_rounded,
+                  child: Row(children: [
+                    const Icon(Icons.check_circle_rounded,
                         color: Color(0xFF059669), size: 18),
-                    SizedBox(width: 10),
+                    const SizedBox(width: 10),
                     Text('Password changed successfully!',
-                        style: TextStyle(
+                        style: GoogleFonts.outfit(
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
-                            color: Color(0xFF059669))),
+                            color: const Color(0xFF059669))),
                   ]),
                 ),
                 const SizedBox(height: 16),
@@ -242,16 +248,16 @@ class _ChangePasswordScreenState
                               strokeWidth: 2, color: Colors.white))
                       : Text(
                           _success ? 'Password Updated ✓' : 'Update Password',
-                          style: const TextStyle(
+                          style: GoogleFonts.outfit(
                               fontSize: 16, fontWeight: FontWeight.w700)),
                 ),
               ),
               const SizedBox(height: 12),
-              const Center(
+              Center(
                 child: Text('Use letters, numbers & symbols for a strong password',
                     textAlign: TextAlign.center,
-                    style: TextStyle(
-                        fontSize: 12, color: AppColors.textLight)),
+                    style: GoogleFonts.outfit(
+                        fontSize: 12, color: context.textLt)),
               ),
             ],
           ),
@@ -260,23 +266,23 @@ class _ChangePasswordScreenState
     );
   }
 
-  InputDecoration _inputDeco(String hint, IconData icon,
+  InputDecoration _inputDeco(BuildContext context, String hint, IconData icon,
       {Widget? suffix}) =>
       InputDecoration(
         hintText: hint,
         hintStyle:
-            const TextStyle(color: AppColors.textLight, fontSize: 14),
-        prefixIcon: Icon(icon, size: 20, color: AppColors.textSecondary),
+            GoogleFonts.outfit(color: context.textLt, fontSize: 14),
+        prefixIcon: Icon(icon, size: 20, color: context.textSec),
         suffixIcon: suffix,
         filled: true,
-        fillColor: const Color(0xFFF7F7FA),
+        fillColor: context.cardBg,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFFE8E8EE)),
+          borderSide: BorderSide(color: context.borderCol),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFFE8E8EE)),
+          borderSide: BorderSide(color: context.borderCol),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
@@ -299,13 +305,14 @@ class _ChangePasswordScreenState
 
 class _Label extends StatelessWidget {
   final String text;
-  const _Label(this.text);
+  final Color color;
+  const _Label(this.text, {required this.color});
   @override
   Widget build(BuildContext context) => Text(text,
-      style: const TextStyle(
+      style: GoogleFonts.outfit(
           fontSize: 13,
           fontWeight: FontWeight.w600,
-          color: AppColors.textPrimary));
+          color: color));
 }
 
 class _EyeBtn extends StatelessWidget {
@@ -319,7 +326,7 @@ class _EyeBtn extends StatelessWidget {
               ? Icons.visibility_off_outlined
               : Icons.visibility_outlined,
           size: 20,
-          color: AppColors.textSecondary,
+          color: context.textSec,
         ),
         onPressed: onTap,
       );

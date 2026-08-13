@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../app_theme.dart';
 import '../providers/exam_plan_provider.dart';
 import '../models/exam_plan_model.dart';
@@ -26,23 +27,24 @@ class _ExamPlannerScreenState extends ConsumerState<ExamPlannerScreen>
   Widget build(BuildContext context) {
     final planAsync = ref.watch(examPlanNotifierProvider);
     final hasPlan = planAsync.valueOrNull != null;
+    final isDark = context.isDark;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF7F8FA),
+      backgroundColor: context.bg,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.surfaceBg,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18, color: AppColors.textPrimary),
+          icon: Icon(Icons.arrow_back_ios_new_rounded, size: 18, color: context.textPri),
           onPressed: () => context.canPop() ? context.pop() : context.go('/home'),
         ),
-        title: const Text('Exam Planner',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+        title: Text('Exam Planner',
+            style: GoogleFonts.outfit(fontSize: 18, fontWeight: FontWeight.w700, color: context.textPri)),
         actions: [
           if (hasPlan)
             IconButton(
-              icon: const Icon(Icons.add_circle_outline_rounded, color: AppColors.primary),
+              icon: Icon(Icons.add_circle_outline_rounded, color: isDark ? const Color(0xFF9B8DF7) : AppColors.primary),
               onPressed: () => context.push('/exam-planner/setup'),
               tooltip: 'New Plan',
             ),
@@ -54,13 +56,14 @@ class _ExamPlannerScreenState extends ConsumerState<ExamPlannerScreen>
                   margin: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                   height: 40,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF0F0F5),
+                    color: isDark ? context.cardBg : const Color(0xFFF0F0F5),
                     borderRadius: BorderRadius.circular(10),
+                    border: isDark ? Border.all(color: context.borderCol) : null,
                   ),
                   child: TabBar(
                     controller: _tab,
                     labelColor: Colors.white,
-                    unselectedLabelColor: AppColors.textSecondary,
+                    unselectedLabelColor: context.textSec,
                     indicator: BoxDecoration(
                       color: AppColors.primary,
                       borderRadius: BorderRadius.circular(9),
@@ -69,8 +72,8 @@ class _ExamPlannerScreenState extends ConsumerState<ExamPlannerScreen>
                     dividerColor: Colors.transparent,
                     splashFactory: NoSplash.splashFactory,
                     overlayColor: WidgetStateProperty.all(Colors.transparent),
-                    labelStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
-                    unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w500, fontSize: 13),
+                    labelStyle: GoogleFonts.outfit(fontWeight: FontWeight.w600, fontSize: 13),
+                    unselectedLabelStyle: GoogleFonts.outfit(fontWeight: FontWeight.w500, fontSize: 13),
                     tabs: const [
                       Tab(text: 'Study Plan'),
                       Tab(text: 'Topics'),
@@ -101,8 +104,8 @@ class _ExamPlannerScreenState extends ConsumerState<ExamPlannerScreen>
               backgroundColor: AppColors.primary,
               elevation: 2,
               icon: const Icon(Icons.auto_awesome_rounded, color: Colors.white, size: 18),
-              label: const Text('Create AI Plan',
-                  style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+              label: Text('Create AI Plan',
+                  style: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.w700)),
             )
           : null,
     );
@@ -113,13 +116,13 @@ class _ExamPlannerScreenState extends ConsumerState<ExamPlannerScreen>
 class _ExamPlannerShimmer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+    return const Padding(
+      padding: EdgeInsets.fromLTRB(16, 16, 16, 0),
       child: Column(children: [
-        const ShimmerCard(height: 60),
-        const ShimmerCard(height: 60),
-        const ShimmerCard(height: 60),
-        const ShimmerCard(height: 60),
+        ShimmerCard(height: 60),
+        ShimmerCard(height: 60),
+        ShimmerCard(height: 60),
+        ShimmerCard(height: 60),
       ]),
     );
   }
@@ -129,6 +132,7 @@ class _ExamPlannerShimmer extends StatelessWidget {
 class _NoPlanView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final isDark = context.isDark;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
@@ -136,17 +140,18 @@ class _NoPlanView extends StatelessWidget {
           Container(
             width: 88, height: 88,
             decoration: BoxDecoration(
-                color: AppColors.primaryLight, borderRadius: BorderRadius.circular(24)),
-            child: const Icon(Icons.auto_awesome_rounded, size: 44, color: AppColors.primary),
+                color: isDark ? AppColors.primary.withValues(alpha: 0.22) : AppColors.primaryLight,
+                borderRadius: BorderRadius.circular(24)),
+            child: Icon(Icons.auto_awesome_rounded, size: 44, color: isDark ? const Color(0xFF9B8DF7) : AppColors.primary),
           ),
           const SizedBox(height: 20),
-          const Text('No Exam Plan Yet',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+          Text('No Exam Plan Yet',
+              style: GoogleFonts.outfit(fontSize: 20, fontWeight: FontWeight.w700, color: context.textPri)),
           const SizedBox(height: 8),
-          const Text(
+          Text(
             'Create a personalised AI study plan with daily tasks, topics and PYQs.',
             textAlign: TextAlign.center,
-            style: TextStyle(color: AppColors.textSecondary, fontSize: 14, height: 1.5),
+            style: GoogleFonts.outfit(color: context.textSec, fontSize: 14, height: 1.5),
           ),
         ]),
       ),
@@ -165,8 +170,6 @@ class _StudyPlanTab extends ConsumerWidget {
     final todayStr =
         '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
 
-    // Group tasks by day number, preserving their TRUE array index in generatedPlan.
-    // Key = day number, Value = list of (arrayIndex, task) pairs.
     final byDay = <int, List<_IndexedTask>>{};
     for (int i = 0; i < plan.generatedPlan.length; i++) {
       final task = plan.generatedPlan[i];
@@ -195,7 +198,6 @@ class _StudyPlanTab extends ConsumerWidget {
   }
 }
 
-/// Bundles the true array index with the task so it's never lost when filtering.
 class _IndexedTask {
   final int arrayIndex;
   final DailyTaskModel task;
@@ -217,28 +219,29 @@ class _DaySection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final isDark = context.isDark;
     final headerColor = isToday
         ? AppColors.primary
         : allDone
             ? AppColors.accentGreen
-            : const Color(0xFFF0F0F5);
-    final headerTextColor = (isToday || allDone) ? Colors.white : AppColors.textSecondary;
+            : (isDark ? context.surfaceBg : const Color(0xFFF0F0F5));
+    final headerTextColor = (isToday || allDone) ? Colors.white : context.textSec;
     final date = entries.first.task.date;
     final dateLabel = _fmtDate(date);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.cardBg,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: isToday
-              ? AppColors.primary.withValues(alpha: 0.3)
-              : const Color(0xFFE8E8E8),
+              ? AppColors.primary.withValues(alpha: isDark ? 0.5 : 0.3)
+              : context.borderCol,
         ),
         boxShadow: isToday
-            ? [BoxShadow(color: AppColors.primary.withValues(alpha: 0.1), blurRadius: 12, offset: const Offset(0, 4))]
-            : [const BoxShadow(color: Color(0x06000000), blurRadius: 4, offset: Offset(0, 2))],
+            ? [BoxShadow(color: AppColors.primary.withValues(alpha: isDark ? 0.3 : 0.1), blurRadius: 12, offset: const Offset(0, 4))]
+            : [BoxShadow(color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.03), blurRadius: 4, offset: const Offset(0, 2))],
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         // ── Day header ─────────────────────────────────────
@@ -256,7 +259,7 @@ class _DaySection extends ConsumerWidget {
               ),
             Text(
               'Day $day${entries.first.task.isRevision ? "  ·  Revision" : ""}',
-              style: TextStyle(
+              style: GoogleFonts.outfit(
                   fontWeight: FontWeight.w700, fontSize: 14, color: headerTextColor),
             ),
             const Spacer(),
@@ -266,17 +269,17 @@ class _DaySection extends ConsumerWidget {
                 decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.25),
                     borderRadius: BorderRadius.circular(6)),
-                child: const Text('TODAY',
-                    style: TextStyle(
+                child: Text('TODAY',
+                    style: GoogleFonts.outfit(
                         fontSize: 10, fontWeight: FontWeight.w800, color: Colors.white)),
               ),
             if (isToday) const SizedBox(width: 8),
             Text(dateLabel,
-                style: TextStyle(
+                style: GoogleFonts.outfit(
                     fontSize: 11,
                     color: (isToday || allDone)
                         ? Colors.white.withValues(alpha: 0.8)
-                        : AppColors.textSecondary)),
+                        : context.textSec)),
           ]),
         ),
         // ── Task rows ──────────────────────────────────────
@@ -312,7 +315,8 @@ class _TaskRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final task = indexedTask.task;
-    final arrayIndex = indexedTask.arrayIndex; // ← always the TRUE array position
+    final arrayIndex = indexedTask.arrayIndex;
+    final isDark = context.isDark;
 
     return Column(children: [
       InkWell(
@@ -333,7 +337,7 @@ class _TaskRow extends ConsumerWidget {
                 color: task.isCompleted ? AppColors.primary : Colors.transparent,
                 borderRadius: BorderRadius.circular(6),
                 border: Border.all(
-                  color: task.isCompleted ? AppColors.primary : const Color(0xFFD0D0D0),
+                  color: task.isCompleted ? AppColors.primary : context.borderCol,
                   width: 1.5,
                 ),
               ),
@@ -345,35 +349,35 @@ class _TaskRow extends ConsumerWidget {
             // Task info
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(task.topic,
-                  style: TextStyle(
+                  style: GoogleFonts.outfit(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
-                      color: task.isCompleted ? AppColors.textLight : AppColors.textPrimary,
+                      color: task.isCompleted ? context.textLt : context.textPri,
                       decoration: task.isCompleted ? TextDecoration.lineThrough : null)),
               const SizedBox(height: 2),
               Text(task.subject,
-                  style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+                  style: GoogleFonts.outfit(fontSize: 11, color: context.textSec)),
             ])),
             // Duration badge
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               decoration: BoxDecoration(
                 color: task.isCompleted
-                    ? AppColors.accentGreen.withValues(alpha: 0.1)
-                    : AppColors.primaryLight,
+                    ? AppColors.accentGreen.withValues(alpha: isDark ? 0.2 : 0.1)
+                    : (isDark ? AppColors.primary.withValues(alpha: 0.22) : AppColors.primaryLight),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Text('${task.durationMinutes}m',
-                  style: TextStyle(
+                  style: GoogleFonts.outfit(
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
-                      color: task.isCompleted ? AppColors.accentGreen : AppColors.primary)),
+                      color: task.isCompleted ? AppColors.accentGreen : (isDark ? const Color(0xFF9B8DF7) : AppColors.primary))),
             ),
           ]),
         ),
       ),
       if (showDivider)
-        const Divider(height: 1, indent: 48, endIndent: 0, color: Color(0xFFF0F0F0)),
+        Divider(height: 1, indent: 48, endIndent: 0, color: context.divColor),
     ]);
   }
 }
@@ -386,11 +390,12 @@ class _TopicsTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (subjects.isEmpty) {
-      return const Center(
-        child: Text('No subjects in plan.', style: TextStyle(color: AppColors.textSecondary)),
+      return Center(
+        child: Text('No subjects in plan.', style: GoogleFonts.outfit(color: context.textSec)),
       );
     }
     const colors = AppColors.subjectColors;
+    final isDark = context.isDark;
     return ListView.builder(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 80),
       itemCount: subjects.length,
@@ -403,26 +408,33 @@ class _TopicsTab extends StatelessWidget {
             margin: const EdgeInsets.only(bottom: 10),
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: context.cardBg,
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: color.withValues(alpha: 0.2)),
+              border: Border.all(color: color.withValues(alpha: isDark ? 0.35 : 0.2)),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.03),
+                  blurRadius: 6,
+                  offset: const Offset(0, 2),
+                )
+              ],
             ),
             child: Row(children: [
               Container(
                 width: 42, height: 42,
                 decoration: BoxDecoration(
-                    color: color.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(10)),
+                    color: color.withValues(alpha: isDark ? 0.2 : 0.1), borderRadius: BorderRadius.circular(10)),
                 child: Icon(Icons.auto_awesome_rounded, color: color, size: 20),
               ),
               const SizedBox(width: 14),
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(subject,
-                    style: const TextStyle(
-                        fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
-                const Text('Tap to view AI topics & PYQs',
-                    style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                    style: GoogleFonts.outfit(
+                        fontSize: 15, fontWeight: FontWeight.w700, color: context.textPri)),
+                Text('Tap to view AI topics & PYQs',
+                    style: GoogleFonts.outfit(fontSize: 12, color: context.textSec)),
               ])),
-              const Icon(Icons.arrow_forward_ios_rounded, size: 14, color: AppColors.textLight),
+              Icon(Icons.arrow_forward_ios_rounded, size: 14, color: context.textLt),
             ]),
           ),
         );
@@ -442,6 +454,7 @@ class _ProgressTab extends ConsumerWidget {
     final done = plan.generatedPlan.where((t) => t.isCompleted).length;
     final pct = total > 0 ? done / total : 0.0;
     final daysLeft = plan.examDate.difference(DateTime.now()).inDays;
+    final isDark = context.isDark;
 
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 80),
@@ -453,10 +466,17 @@ class _ProgressTab extends ConsumerWidget {
           decoration: BoxDecoration(
             color: AppColors.primary,
             borderRadius: BorderRadius.circular(20),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.primary.withValues(alpha: isDark ? 0.35 : 0.25),
+                blurRadius: 14,
+                offset: const Offset(0, 4),
+              )
+            ],
           ),
           child: Column(children: [
-            const Text('Overall Progress',
-                style: TextStyle(color: Colors.white70, fontSize: 13)),
+            Text('Overall Progress',
+                style: GoogleFonts.outfit(color: Colors.white70, fontSize: 13)),
             const SizedBox(height: 16),
             Stack(alignment: Alignment.center, children: [
               SizedBox(
@@ -471,9 +491,9 @@ class _ProgressTab extends ConsumerWidget {
               ),
               Column(children: [
                 Text('${(pct * 100).toInt()}%',
-                    style: const TextStyle(
+                    style: GoogleFonts.outfit(
                         color: Colors.white, fontSize: 30, fontWeight: FontWeight.w800)),
-                const Text('done', style: TextStyle(color: Colors.white60, fontSize: 12)),
+                Text('done', style: GoogleFonts.outfit(color: Colors.white60, fontSize: 12)),
               ]),
             ]),
             const SizedBox(height: 20),
@@ -490,13 +510,20 @@ class _ProgressTab extends ConsumerWidget {
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: context.cardBg,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFFE8E8E8)),
+            border: isDark ? Border.all(color: context.borderCol) : null,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.03),
+                blurRadius: 6,
+                offset: const Offset(0, 2),
+              )
+            ],
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('Subject Progress',
-                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+            Text('Subject Progress',
+                style: GoogleFonts.outfit(fontSize: 15, fontWeight: FontWeight.w700, color: context.textPri)),
             const SizedBox(height: 14),
             ...plan.subjects.asMap().entries.map((e) {
               final color = AppColors.subjectColors[e.key % AppColors.subjectColors.length];
@@ -508,10 +535,10 @@ class _ProgressTab extends ConsumerWidget {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                     Text(e.value,
-                        style: const TextStyle(
-                            fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+                        style: GoogleFonts.outfit(
+                            fontSize: 13, fontWeight: FontWeight.w600, color: context.textPri)),
                     Text('$subjectDone / ${subjectTasks.length}',
-                        style: TextStyle(
+                        style: GoogleFonts.outfit(
                             fontSize: 12, fontWeight: FontWeight.w700, color: color)),
                   ]),
                   const SizedBox(height: 6),
@@ -520,7 +547,7 @@ class _ProgressTab extends ConsumerWidget {
                     child: LinearProgressIndicator(
                       value: subjectPct,
                       minHeight: 7,
-                      backgroundColor: color.withValues(alpha: 0.1),
+                      backgroundColor: color.withValues(alpha: isDark ? 0.2 : 0.1),
                       valueColor: AlwaysStoppedAnimation<Color>(color),
                     ),
                   ),
@@ -536,32 +563,32 @@ class _ProgressTab extends ConsumerWidget {
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: daysLeft <= 3 && daysLeft >= 0
-                ? const Color(0xFFFFF0F0)
-                : AppColors.primaryLight,
+                ? (isDark ? const Color(0xFF2C1515) : const Color(0xFFFFF0F0))
+                : (isDark ? AppColors.primary.withValues(alpha: 0.18) : AppColors.primaryLight),
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
               color: daysLeft <= 3 && daysLeft >= 0
-                  ? AppColors.accent.withValues(alpha: 0.4)
-                  : AppColors.primary.withValues(alpha: 0.2),
+                  ? const Color(0xFFEF4444).withValues(alpha: isDark ? 0.45 : 0.4)
+                  : AppColors.primary.withValues(alpha: isDark ? 0.35 : 0.2),
             ),
           ),
           child: Row(children: [
             Icon(
               Icons.event_rounded,
-              color: daysLeft <= 3 && daysLeft >= 0 ? AppColors.accent : AppColors.primary,
+              color: daysLeft <= 3 && daysLeft >= 0 ? const Color(0xFFEF4444) : (isDark ? const Color(0xFF9B8DF7) : AppColors.primary),
               size: 22,
             ),
             const SizedBox(width: 12),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(
                 daysLeft > 0 ? '$daysLeft days until exam' : daysLeft == 0 ? 'Exam is today!' : 'Exam passed',
-                style: TextStyle(
+                style: GoogleFonts.outfit(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
-                    color: daysLeft <= 3 && daysLeft >= 0 ? AppColors.accent : AppColors.primary),
+                    color: daysLeft <= 3 && daysLeft >= 0 ? const Color(0xFFEF4444) : (isDark ? const Color(0xFF9B8DF7) : AppColors.primary)),
               ),
               Text(_fmtExamDate(plan.examDate),
-                  style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                  style: GoogleFonts.outfit(fontSize: 12, color: context.textSec)),
             ])),
           ]),
         ),
@@ -586,8 +613,8 @@ class _ProgressChip extends StatelessWidget {
         Icon(icon, color: Colors.white60, size: 16),
         const SizedBox(height: 4),
         Text(value,
-            style: const TextStyle(
+            style: GoogleFonts.outfit(
                 color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800)),
-        Text(label, style: const TextStyle(color: Colors.white60, fontSize: 10)),
+        Text(label, style: GoogleFonts.outfit(color: Colors.white60, fontSize: 10)),
       ]);
 }

@@ -55,11 +55,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Widget build(BuildContext context) {
     final state = ref.watch(authStateProvider);
     final size = MediaQuery.of(context).size;
+    final isDark = context.isDark;
 
     return LoadingOverlay(
       isLoading: state.isLoading,
       child: Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: context.bg,
         body: SafeArea(
           child: SingleChildScrollView(
             padding: const EdgeInsets.symmetric(horizontal: 28),
@@ -79,11 +80,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           width: 68,
                           height: 68,
                           decoration: BoxDecoration(
-                            color: AppColors.primaryLight,
+                            color: isDark ? AppColors.primary.withValues(alpha: 0.22) : AppColors.primaryLight,
                             borderRadius: BorderRadius.circular(20),
                           ),
-                          child: const Icon(Icons.school_rounded,
-                              color: AppColors.primary, size: 32),
+                          child: Icon(Icons.school_rounded,
+                              color: isDark ? const Color(0xFF9B8DF7) : AppColors.primary, size: 32),
                         ),
                       ),
                       const SizedBox(height: 20),
@@ -94,7 +95,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             style: GoogleFonts.outfit(
                                 fontSize: 28,
                                 fontWeight: FontWeight.w800,
-                                color: AppColors.textPrimary,
+                                color: context.textPri,
                                 letterSpacing: -0.5)),
                       ),
                       const SizedBox(height: 6),
@@ -102,19 +103,20 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         child: Text('Sign in to your account',
                             style: GoogleFonts.outfit(
                                 fontSize: 15,
-                                color: AppColors.textSecondary)),
+                                color: context.textSec)),
                       ),
                       const SizedBox(height: 40),
 
                       // ── Email ────────────────────────────────
-                      _FieldLabel('Email address'),
+                      _FieldLabel('Email address', color: context.textPri),
                       const SizedBox(height: 8),
                       TextFormField(
                         controller: _emailCtrl,
                         keyboardType: TextInputType.emailAddress,
                         textInputAction: TextInputAction.next,
-                        style: GoogleFonts.outfit(fontSize: 15, color: AppColors.textPrimary),
+                        style: GoogleFonts.outfit(fontSize: 15, color: context.textPri),
                         decoration: _inputDeco(
+                            context: context,
                             hint: 'you@university.edu',
                             icon: Icons.email_outlined),
                         validator: (v) => (v == null || !v.contains('@'))
@@ -124,15 +126,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       const SizedBox(height: 20),
 
                       // ── Password ─────────────────────────────
-                      _FieldLabel('Password'),
+                      _FieldLabel('Password', color: context.textPri),
                       const SizedBox(height: 8),
                       TextFormField(
                         controller: _passCtrl,
                         obscureText: _obscure,
                         textInputAction: TextInputAction.done,
                         onFieldSubmitted: (_) => _submit(),
-                        style: GoogleFonts.outfit(fontSize: 15, color: AppColors.textPrimary),
+                        style: GoogleFonts.outfit(fontSize: 15, color: context.textPri),
                         decoration: _inputDeco(
+                          context: context,
                           hint: '••••••••',
                           icon: Icons.lock_outline_rounded,
                           suffix: GestureDetector(
@@ -142,7 +145,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                   ? Icons.visibility_off_outlined
                                   : Icons.visibility_outlined,
                               size: 20,
-                              color: AppColors.textSecondary,
+                              color: context.textSec,
                             ),
                           ),
                         ),
@@ -164,7 +167,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               style: GoogleFonts.outfit(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w600,
-                                  color: AppColors.primary)),
+                                  color: isDark ? const Color(0xFF9B8DF7) : AppColors.primary)),
                         ),
                       ),
                       const SizedBox(height: 28),
@@ -179,17 +182,17 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
                       // ── Divider ───────────────────────────────
                       Row(children: [
-                        const Expanded(child: Divider(color: Color(0xFFE8E8EE))),
+                        Expanded(child: Divider(color: context.divColor)),
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 16),
                           child: Text('OR',
                               style: GoogleFonts.outfit(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
-                                  color: AppColors.textLight,
+                                  color: context.textLt,
                                   letterSpacing: 1)),
                         ),
-                        const Expanded(child: Divider(color: Color(0xFFE8E8EE))),
+                        Expanded(child: Divider(color: context.divColor)),
                       ]),
                       const SizedBox(height: 20),
 
@@ -205,13 +208,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           child: RichText(
                             text: TextSpan(
                               style: GoogleFonts.outfit(
-                                  fontSize: 14, color: AppColors.textSecondary),
+                                  fontSize: 14, color: context.textSec),
                               children: [
                                 const TextSpan(text: "Don't have an account?  "),
                                 TextSpan(
                                   text: 'Sign Up',
                                   style: GoogleFonts.outfit(
-                                      color: AppColors.primary,
+                                      color: isDark ? const Color(0xFF9B8DF7) : AppColors.primary,
                                       fontWeight: FontWeight.w700),
                                 ),
                               ],
@@ -232,6 +235,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   InputDecoration _inputDeco({
+    required BuildContext context,
     required String hint,
     required IconData icon,
     Widget? suffix,
@@ -239,8 +243,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       InputDecoration(
         hintText: hint,
         hintStyle: GoogleFonts.outfit(
-            color: AppColors.textLight, fontSize: 14),
-        prefixIcon: Icon(icon, size: 20, color: AppColors.textSecondary),
+            color: context.textLt, fontSize: 14),
+        prefixIcon: Icon(icon, size: 20, color: context.textSec),
         suffixIcon: suffix != null
             ? Padding(
                 padding: const EdgeInsets.only(right: 4),
@@ -248,15 +252,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               )
             : null,
         filled: true,
-        fillColor: const Color(0xFFF8F8FB),
+        fillColor: context.cardBg,
         contentPadding:
             const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(14),
-            borderSide: const BorderSide(color: Color(0xFFE8E8EE))),
+            borderSide: BorderSide(color: context.borderCol)),
         enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(14),
-            borderSide: const BorderSide(color: Color(0xFFE8E8EE))),
+            borderSide: BorderSide(color: context.borderCol)),
         focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(14),
             borderSide:
@@ -275,13 +279,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
 class _FieldLabel extends StatelessWidget {
   final String text;
-  const _FieldLabel(this.text);
+  final Color color;
+  const _FieldLabel(this.text, {required this.color});
   @override
   Widget build(BuildContext context) => Text(text,
       style: GoogleFonts.outfit(
           fontSize: 13,
           fontWeight: FontWeight.w600,
-          color: AppColors.textPrimary));
+          color: color));
 }
 
 class _GradientButton extends StatelessWidget {
@@ -307,7 +312,7 @@ class _GradientButton extends StatelessWidget {
           boxShadow: onTap != null
               ? [
                   BoxShadow(
-                      color: AppColors.primary.withValues(alpha: 0.30),
+                      color: AppColors.primary.withValues(alpha: context.isDark ? 0.4 : 0.30),
                       blurRadius: 16,
                       offset: const Offset(0, 6))
                 ]
@@ -334,18 +339,19 @@ class _GradientButton extends StatelessWidget {
 class _GoogleButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final isDark = context.isDark;
     return GestureDetector(
-      onTap: () {}, // wire Google OAuth when ready
+      onTap: () {},
       child: Container(
         width: double.infinity,
         height: 54,
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: context.cardBg,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFFE8E8EE), width: 1.5),
+          border: Border.all(color: context.borderCol, width: 1.5),
           boxShadow: [
             BoxShadow(
-                color: Colors.black.withValues(alpha: 0.04),
+                color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.04),
                 blurRadius: 8,
                 offset: const Offset(0, 2))
           ],
@@ -368,7 +374,7 @@ class _GoogleButton extends StatelessWidget {
                 style: GoogleFonts.outfit(
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary)),
+                    color: context.textPri)),
           ],
         ),
       ),

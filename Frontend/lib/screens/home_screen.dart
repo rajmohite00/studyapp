@@ -7,9 +7,7 @@ import '../providers/exam_plan_provider.dart';
 import '../providers/test_provider.dart';
 import '../models/exam_plan_model.dart';
 import '../models/test_model.dart';
-import '../widgets/bottom_nav_bar.dart';
 import '../widgets/shimmer_box.dart';
-import '../widgets/animations.dart';
 import '../app_theme.dart';
 import 'planner_screen.dart';
 import 'ai_screen.dart';
@@ -39,7 +37,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.bg,
       body: Stack(
         children: List.generate(_tabs.length, (i) {
           if (!_visited.contains(i)) return const SizedBox.shrink();
@@ -76,13 +74,18 @@ class _PremiumBottomNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = context.isDark;
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.surfaceBg,
         boxShadow: [
-          BoxShadow(color: Colors.black.withValues(alpha: 0.08),
-              blurRadius: 20, offset: const Offset(0, -4))
+          BoxShadow(
+            color: Colors.black.withValues(alpha: isDark ? 0.4 : 0.08),
+            blurRadius: 20,
+            offset: const Offset(0, -4),
+          )
         ],
+        border: isDark ? Border(top: BorderSide(color: context.divColor, width: 0.5)) : null,
       ),
       child: SafeArea(
         top: false,
@@ -105,22 +108,25 @@ class _PremiumBottomNav extends StatelessWidget {
                             horizontal: sel ? 14 : 6, vertical: 5),
                         decoration: BoxDecoration(
                           color: sel
-                              ? AppColors.primary.withValues(alpha: 0.12)
+                              ? AppColors.primary.withValues(alpha: isDark ? 0.22 : 0.12)
                               : Colors.transparent,
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Icon(
                           sel ? _items[i].$2 : _items[i].$1,
                           size: 22,
-                          color: sel ? AppColors.primary : AppColors.textLight,
+                          color: sel ? (isDark ? const Color(0xFF9B8DF7) : AppColors.primary) : context.textLt,
                         ),
                       ),
                       const SizedBox(height: 2),
-                      Text(_items[i].$3,
-                          style: TextStyle(
-                              fontSize: 10,
-                              fontWeight: sel ? FontWeight.w700 : FontWeight.w500,
-                              color: sel ? AppColors.primary : AppColors.textLight)),
+                      Text(
+                        _items[i].$3,
+                        style: TextStyle(
+                          fontSize: 10,
+                          fontWeight: sel ? FontWeight.w700 : FontWeight.w500,
+                          color: sel ? (isDark ? const Color(0xFF9B8DF7) : AppColors.primary) : context.textLt,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -217,11 +223,11 @@ class _HomeAppBar extends StatelessWidget {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(greeting,
                 style: GoogleFonts.outfit(
-                    fontSize: 13, color: AppColors.textSecondary, fontWeight: FontWeight.w500)),
+                    fontSize: 13, color: context.textSec, fontWeight: FontWeight.w500)),
             const SizedBox(height: 2),
             Text('$firstName 👋',
                 style: GoogleFonts.outfit(
-                    fontSize: 22, fontWeight: FontWeight.w800, color: AppColors.textPrimary,
+                    fontSize: 22, fontWeight: FontWeight.w800, color: context.textPri,
                     letterSpacing: -0.3)),
           ]),
         ),
@@ -229,12 +235,18 @@ class _HomeAppBar extends StatelessWidget {
         Container(
           width: 42, height: 42,
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: context.cardBg,
             shape: BoxShape.circle,
-            boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.06),
-                blurRadius: 8, offset: const Offset(0, 2))],
+            border: context.isDark ? Border.all(color: context.borderCol) : null,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: context.isDark ? 0.3 : 0.06),
+                blurRadius: 8,
+                offset: const Offset(0, 2),
+              )
+            ],
           ),
-          child: const Icon(Icons.notifications_outlined, size: 20, color: AppColors.textSecondary),
+          child: Icon(Icons.notifications_outlined, size: 20, color: context.textSec),
         ),
         const SizedBox(width: 10),
         // Avatar
@@ -242,7 +254,7 @@ class _HomeAppBar extends StatelessWidget {
           onTap: () => context.push('/profile'),
           child: Container(
             width: 42, height: 42,
-            decoration: BoxDecoration(
+            decoration: const BoxDecoration(
               gradient: AppColors.heroGradient,
               shape: BoxShape.circle,
             ),
@@ -272,13 +284,13 @@ class _QuickActionsGrid extends StatelessWidget {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text('Quick Actions',
           style: GoogleFonts.outfit(fontSize: 17, fontWeight: FontWeight.w700,
-              color: AppColors.textPrimary)),
+              color: context.textPri)),
       const SizedBox(height: 14),
       GridView.count(
         crossAxisCount: 2,
         crossAxisSpacing: 12,
         mainAxisSpacing: 12,
-        childAspectRatio: 1.65,
+        childAspectRatio: 1.30,
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
         children: _actions.map((a) => _ActionCard(
@@ -298,15 +310,22 @@ class _ActionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = context.isDark;
     return GestureDetector(
       onTap: () => context.push(route),
       child: Container(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: context.cardBg,
           borderRadius: BorderRadius.circular(18),
-          boxShadow: [BoxShadow(color: color.withValues(alpha: 0.10),
-              blurRadius: 12, offset: const Offset(0, 4))],
+          border: isDark ? Border.all(color: context.borderCol) : null,
+          boxShadow: [
+            BoxShadow(
+              color: color.withValues(alpha: isDark ? 0.18 : 0.10),
+              blurRadius: 12,
+              offset: const Offset(0, 4),
+            )
+          ],
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.center,
@@ -314,15 +333,22 @@ class _ActionCard extends StatelessWidget {
           Container(
             width: 36, height: 36,
             decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.12),
+                color: color.withValues(alpha: isDark ? 0.22 : 0.12),
                 borderRadius: BorderRadius.circular(10)),
             child: Icon(icon, color: color, size: 18),
           ),
-          const SizedBox(height: 10),
-          Text(label, style: GoogleFonts.outfit(fontSize: 13,
-              fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
-          Text(sub, style: GoogleFonts.outfit(fontSize: 11,
-              color: AppColors.textSecondary), overflow: TextOverflow.ellipsis),
+          const SizedBox(height: 8),
+          Text(label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: GoogleFonts.outfit(fontSize: 13,
+                  fontWeight: FontWeight.w700, color: context.textPri)),
+          const SizedBox(height: 2),
+          Text(sub,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: GoogleFonts.outfit(fontSize: 11,
+                  color: context.textSec)),
         ]),
       ),
     );
@@ -333,30 +359,37 @@ class _ActionCard extends StatelessWidget {
 class _NoPlanCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final isDark = context.isDark;
     return Container(
       margin: const EdgeInsets.only(bottom: 28),
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.cardBg,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.primary.withValues(alpha: 0.18)),
-        boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.06),
-            blurRadius: 12, offset: const Offset(0, 4))],
+        border: Border.all(color: AppColors.primary.withValues(alpha: isDark ? 0.35 : 0.18)),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.primary.withValues(alpha: isDark ? 0.15 : 0.06),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          )
+        ],
       ),
       child: Row(children: [
         Container(
           width: 46, height: 46,
           decoration: BoxDecoration(
-              color: AppColors.primaryLight, borderRadius: BorderRadius.circular(13)),
+              color: isDark ? AppColors.primary.withValues(alpha: 0.22) : AppColors.primaryLight,
+              borderRadius: BorderRadius.circular(13)),
           child: const Icon(Icons.add_task_rounded, color: AppColors.primary, size: 24),
         ),
         const SizedBox(width: 14),
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text("No Study Plan Yet",
               style: GoogleFonts.outfit(fontSize: 14, fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary)),
+                  color: context.textPri)),
           Text("Create an AI-powered plan",
-              style: GoogleFonts.outfit(fontSize: 12, color: AppColors.textSecondary)),
+              style: GoogleFonts.outfit(fontSize: 12, color: context.textSec)),
         ])),
         GestureDetector(
           onTap: () => context.push('/exam-planner/setup'),
@@ -386,6 +419,7 @@ class _TodayPlanCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final isDark = context.isDark;
     final today = _today();
     final tasks = plan.generatedPlan.asMap().entries
         .where((e) => e.value.date == today).take(4).toList();
@@ -396,20 +430,26 @@ class _TodayPlanCard extends ConsumerWidget {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
         Text("Today's Plan", style: GoogleFonts.outfit(fontSize: 17,
-            fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+            fontWeight: FontWeight.w700, color: context.textPri)),
         GestureDetector(
           onTap: () => context.push('/exam-planner'),
           child: Text('See All', style: GoogleFonts.outfit(fontSize: 13,
-              color: AppColors.primary, fontWeight: FontWeight.w600)),
+              color: isDark ? const Color(0xFF9B8DF7) : AppColors.primary, fontWeight: FontWeight.w600)),
         ),
       ]),
       const SizedBox(height: 12),
       Container(
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: context.cardBg,
           borderRadius: BorderRadius.circular(18),
-          boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.05),
-              blurRadius: 12, offset: const Offset(0, 4))],
+          border: isDark ? Border.all(color: context.borderCol) : null,
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.05),
+              blurRadius: 12,
+              offset: const Offset(0, 4),
+            )
+          ],
         ),
         child: Column(children: [
           // Progress header
@@ -419,14 +459,14 @@ class _TodayPlanCard extends ConsumerWidget {
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text('$done / $total tasks completed',
                     style: GoogleFonts.outfit(fontSize: 12,
-                        color: AppColors.textSecondary, fontWeight: FontWeight.w500)),
+                        color: context.textSec, fontWeight: FontWeight.w500)),
                 const SizedBox(height: 6),
                 ClipRRect(
                   borderRadius: BorderRadius.circular(6),
                   child: LinearProgressIndicator(
                     value: pct.toDouble(),
                     minHeight: 6,
-                    backgroundColor: AppColors.primaryLight,
+                    backgroundColor: isDark ? context.surfaceBg : AppColors.primaryLight,
                     color: AppColors.primary,
                   ),
                 ),
@@ -434,10 +474,10 @@ class _TodayPlanCard extends ConsumerWidget {
               const SizedBox(width: 12),
               Text('${(pct * 100).toInt()}%',
                   style: GoogleFonts.outfit(fontSize: 18, fontWeight: FontWeight.w800,
-                      color: AppColors.primary)),
+                      color: isDark ? const Color(0xFF9B8DF7) : AppColors.primary)),
             ]),
           ),
-          const Divider(height: 1, color: Color(0xFFF3F3F7)),
+          Divider(height: 1, color: context.divColor),
           // Task rows
           if (tasks.isEmpty)
             Padding(
@@ -446,7 +486,7 @@ class _TodayPlanCard extends ConsumerWidget {
                 const Text('🎉', style: TextStyle(fontSize: 18)),
                 const SizedBox(width: 8),
                 Text('All done for today!',
-                    style: GoogleFonts.outfit(fontSize: 13, color: AppColors.textSecondary)),
+                    style: GoogleFonts.outfit(fontSize: 13, color: context.textSec)),
               ]),
             )
           else
@@ -467,7 +507,7 @@ class _TodayPlanCard extends ConsumerWidget {
                           color: e.value.isCompleted ? AppColors.primary : Colors.transparent,
                           borderRadius: BorderRadius.circular(6),
                           border: Border.all(
-                              color: e.value.isCompleted ? AppColors.primary : AppColors.textLight,
+                              color: e.value.isCompleted ? AppColors.primary : context.textLt,
                               width: 1.5),
                         ),
                         child: e.value.isCompleted
@@ -478,20 +518,21 @@ class _TodayPlanCard extends ConsumerWidget {
                     const SizedBox(width: 12),
                     Expanded(child: Text(e.value.topic,
                         style: GoogleFonts.outfit(fontSize: 13,
-                            color: e.value.isCompleted ? AppColors.textLight : AppColors.textPrimary,
+                            color: e.value.isCompleted ? context.textLt : context.textPri,
                             fontWeight: FontWeight.w500,
                             decoration: e.value.isCompleted ? TextDecoration.lineThrough : null))),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                      decoration: BoxDecoration(color: AppColors.surface,
+                      decoration: BoxDecoration(
+                          color: context.surfaceBg,
                           borderRadius: BorderRadius.circular(6)),
                       child: Text('${e.value.durationMinutes}m',
                           style: GoogleFonts.outfit(fontSize: 11,
-                              color: AppColors.textSecondary, fontWeight: FontWeight.w600)),
+                              color: context.textSec, fontWeight: FontWeight.w600)),
                     ),
                   ]),
                 ),
-                if (!isLast) const Divider(height: 1, indent: 50, color: Color(0xFFF3F3F7)),
+                if (!isLast) Divider(height: 1, indent: 50, color: context.divColor),
               ]);
             }),
           const SizedBox(height: 8),
@@ -509,14 +550,15 @@ class _ProgressRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = context.isDark;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
         Text('Your Progress', style: GoogleFonts.outfit(fontSize: 17,
-            fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+            fontWeight: FontWeight.w700, color: context.textPri)),
         GestureDetector(
           onTap: () => context.push('/tests/analytics'),
           child: Text('Details', style: GoogleFonts.outfit(fontSize: 13,
-              color: AppColors.primary, fontWeight: FontWeight.w600)),
+              color: isDark ? const Color(0xFF9B8DF7) : AppColors.primary, fontWeight: FontWeight.w600)),
         ),
       ]),
       const SizedBox(height: 12),
@@ -544,14 +586,21 @@ class _StatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = context.isDark;
     return Expanded(
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: context.cardBg,
           borderRadius: BorderRadius.circular(16),
-          boxShadow: [BoxShadow(color: color.withValues(alpha: 0.08),
-              blurRadius: 10, offset: const Offset(0, 3))],
+          border: isDark ? Border.all(color: context.borderCol) : null,
+          boxShadow: [
+            BoxShadow(
+              color: color.withValues(alpha: isDark ? 0.15 : 0.08),
+              blurRadius: 10,
+              offset: const Offset(0, 3),
+            )
+          ],
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Icon(icon, color: color, size: 18),
@@ -559,7 +608,7 @@ class _StatCard extends StatelessWidget {
           Text(value, style: GoogleFonts.outfit(fontSize: 18,
               fontWeight: FontWeight.w800, color: color)),
           Text(label, style: GoogleFonts.outfit(fontSize: 10,
-              color: AppColors.textSecondary)),
+              color: context.textSec)),
         ]),
       ),
     );
@@ -573,6 +622,7 @@ class _ExamCountdown extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = context.isDark;
     final daysLeft = plan.examDate.difference(DateTime.now()).inDays;
     final isUrgent = daysLeft <= 3;
     const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -581,11 +631,11 @@ class _ExamCountdown extends StatelessWidget {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
         Text('Upcoming Exam', style: GoogleFonts.outfit(fontSize: 17,
-            fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+            fontWeight: FontWeight.w700, color: context.textPri)),
         GestureDetector(
           onTap: () => context.push('/exam-planner'),
           child: Text('View Plan', style: GoogleFonts.outfit(fontSize: 13,
-              color: AppColors.primary, fontWeight: FontWeight.w600)),
+              color: isDark ? const Color(0xFF9B8DF7) : AppColors.primary, fontWeight: FontWeight.w600)),
         ),
       ]),
       const SizedBox(height: 12),
@@ -594,15 +644,19 @@ class _ExamCountdown extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: context.cardBg,
             borderRadius: BorderRadius.circular(18),
             border: Border.all(color: isUrgent
-                ? const Color(0xFFEF4444).withValues(alpha: 0.25)
-                : AppColors.primary.withValues(alpha: 0.12)),
-            boxShadow: [BoxShadow(
+                ? const Color(0xFFEF4444).withValues(alpha: isDark ? 0.4 : 0.25)
+                : (isDark ? context.borderCol : AppColors.primary.withValues(alpha: 0.12))),
+            boxShadow: [
+              BoxShadow(
                 color: (isUrgent ? const Color(0xFFEF4444) : AppColors.primary)
-                    .withValues(alpha: 0.06),
-                blurRadius: 12, offset: const Offset(0, 4))],
+                    .withValues(alpha: isDark ? 0.15 : 0.06),
+                blurRadius: 12,
+                offset: const Offset(0, 4),
+              )
+            ],
           ),
           child: Row(children: [
             Container(
@@ -622,22 +676,22 @@ class _ExamCountdown extends StatelessWidget {
             const SizedBox(width: 14),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(plan.subjects.join(', '), style: GoogleFonts.outfit(fontSize: 14,
-                  fontWeight: FontWeight.w700, color: AppColors.textPrimary),
+                  fontWeight: FontWeight.w700, color: context.textPri),
                   maxLines: 1, overflow: TextOverflow.ellipsis),
               Text('${plan.subjects.length} subject${plan.subjects.length > 1 ? 's' : ''}',
-                  style: GoogleFonts.outfit(fontSize: 12, color: AppColors.textSecondary)),
+                  style: GoogleFonts.outfit(fontSize: 12, color: context.textSec)),
             ])),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
                 color: isUrgent
-                    ? const Color(0xFFEF4444).withValues(alpha: 0.10)
-                    : AppColors.primaryLight,
+                    ? const Color(0xFFEF4444).withValues(alpha: isDark ? 0.25 : 0.10)
+                    : (isDark ? AppColors.primary.withValues(alpha: 0.22) : AppColors.primaryLight),
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Text(daysLeft <= 0 ? 'Today!' : '$daysLeft days',
                   style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.w700,
-                      color: isUrgent ? const Color(0xFFEF4444) : AppColors.primary)),
+                      color: isUrgent ? const Color(0xFFEF4444) : (isDark ? const Color(0xFF9B8DF7) : AppColors.primary))),
             ),
           ]),
         ),

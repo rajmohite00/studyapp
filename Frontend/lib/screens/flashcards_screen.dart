@@ -46,27 +46,33 @@ class _FlashcardsScreenState extends ConsumerState<FlashcardsScreen> {
     HapticFeedback.mediumImpact();
     ref.read(flashcardProvider.notifier).reviewCard(cardId, quality);
     setState(() {
-      _isFlipped = false; // Reset for next card
+      _isFlipped = false;
     });
   }
 
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(flashcardProvider);
+    final isDark = context.isDark;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.bg,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.surfaceBg,
         title: Text(
           'Smart Flashcards',
-          style: GoogleFonts.outfit(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 18),
+          style: GoogleFonts.outfit(color: context.textPri, fontWeight: FontWeight.bold, fontSize: 18),
         ),
         elevation: 0,
-        iconTheme: const IconThemeData(color: AppColors.textPrimary),
+        surfaceTintColor: Colors.transparent,
+        iconTheme: IconThemeData(color: context.textPri),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.textPrimary),
+          icon: Icon(Icons.arrow_back_rounded, color: context.textPri),
           onPressed: () => Navigator.pop(context),
+        ),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Divider(height: 1, color: context.divColor),
         ),
       ),
       body: state.isLoading 
@@ -80,13 +86,13 @@ class _FlashcardsScreenState extends ConsumerState<FlashcardsScreen> {
                   const SizedBox(height: 16),
                   Text(
                     "You're all caught up!",
-                    style: GoogleFonts.outfit(fontSize: 20, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                    style: GoogleFonts.outfit(fontSize: 20, fontWeight: FontWeight.bold, color: context.textPri),
                   ),
                   const SizedBox(height: 8),
                   Text(
                     "Study sessions automatically\ngenerate new flashcards.",
                     textAlign: TextAlign.center,
-                    style: GoogleFonts.outfit(color: AppColors.textSecondary),
+                    style: GoogleFonts.outfit(color: context.textSec),
                   ),
                 ],
               ),
@@ -96,7 +102,7 @@ class _FlashcardsScreenState extends ConsumerState<FlashcardsScreen> {
                 const SizedBox(height: 20),
                 Text(
                   '${state.dueCards.length} cards remaining',
-                  style: GoogleFonts.outfit(color: AppColors.textSecondary, fontWeight: FontWeight.w600),
+                  style: GoogleFonts.outfit(color: context.textSec, fontWeight: FontWeight.w600),
                 ),
                 const Spacer(),
                 
@@ -110,16 +116,19 @@ class _FlashcardsScreenState extends ConsumerState<FlashcardsScreen> {
                     height: 350,
                     width: double.infinity,
                     decoration: BoxDecoration(
-                      color: _isFlipped ? const Color(0xFFF0FDF4) : Colors.white,
+                      color: _isFlipped
+                          ? (isDark ? const Color(0xFF12281E) : const Color(0xFFF0FDF4))
+                          : context.cardBg,
                       borderRadius: BorderRadius.circular(24),
                       border: Border.all(
-                        color: AppColors.textPrimary,
-                        width: 3,
+                        color: _isFlipped ? AppColors.accentGreen : (isDark ? context.borderCol : AppColors.textPrimary),
+                        width: 2.5,
                       ),
-                      boxShadow: const [
+                      boxShadow: [
                         BoxShadow(
-                          color: AppColors.textPrimary,
-                          offset: Offset(4, 6),
+                          color: isDark ? Colors.black.withValues(alpha: 0.4) : AppColors.textPrimary.withValues(alpha: 0.15),
+                          offset: const Offset(4, 6),
+                          blurRadius: isDark ? 10 : 0,
                         ),
                       ],
                     ),
@@ -129,44 +138,44 @@ class _FlashcardsScreenState extends ConsumerState<FlashcardsScreen> {
                           top: 16,
                           right: 16,
                           child: IconButton(
-                            icon: const Icon(Icons.volume_up_rounded, color: AppColors.primary),
+                            icon: Icon(Icons.volume_up_rounded, color: isDark ? const Color(0xFF9B8DF7) : AppColors.primary),
                             onPressed: () {
                               _flutterTts.speak(_isFlipped ? state.dueCards.first.definition : state.dueCards.first.term);
                             },
                           ),
                         ),
                         Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(24.0),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text(
-                              _isFlipped ? 'Definition' : 'Term',
-                              style: GoogleFonts.outfit(
-                                fontSize: 14, 
-                                fontWeight: FontWeight.bold, 
-                                color: _isFlipped ? AppColors.accentGreen : AppColors.primary
-                              ),
+                          child: Padding(
+                            padding: const EdgeInsets.all(24.0),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Text(
+                                  _isFlipped ? 'Definition' : 'Term',
+                                  style: GoogleFonts.outfit(
+                                    fontSize: 14, 
+                                    fontWeight: FontWeight.bold, 
+                                    color: _isFlipped ? AppColors.accentGreen : (isDark ? const Color(0xFF9B8DF7) : AppColors.primary)
+                                  ),
+                                ),
+                                const SizedBox(height: 24),
+                                Text(
+                                  _isFlipped ? state.dueCards.first.definition : state.dueCards.first.term,
+                                  textAlign: TextAlign.center,
+                                  style: GoogleFonts.outfit(
+                                    fontSize: _isFlipped ? 20 : 28,
+                                    fontWeight: _isFlipped ? FontWeight.w500 : FontWeight.bold,
+                                    color: context.textPri,
+                                  ),
+                                ),
+                                const Spacer(),
+                                Text(
+                                  _isFlipped ? '' : 'Tap to reveal',
+                                  style: GoogleFonts.outfit(color: context.textLt, fontSize: 12),
+                                ),
+                              ],
                             ),
-                            const SizedBox(height: 24),
-                            Text(
-                              _isFlipped ? state.dueCards.first.definition : state.dueCards.first.term,
-                              textAlign: TextAlign.center,
-                              style: GoogleFonts.outfit(
-                                fontSize: _isFlipped ? 20 : 28,
-                                fontWeight: _isFlipped ? FontWeight.w500 : FontWeight.bold,
-                                color: AppColors.textPrimary,
-                              ),
-                            ),
-                            const Spacer(),
-                            Text(
-                              _isFlipped ? '' : 'Tap to reveal',
-                              style: GoogleFonts.outfit(color: AppColors.textLight, fontSize: 12),
-                            ),
-                          ],
-                        ),
-                      ),
+                          ),
                         ),
                       ],
                     ),
@@ -187,20 +196,20 @@ class _FlashcardsScreenState extends ConsumerState<FlashcardsScreen> {
                           _RateButton(
                             label: 'Hard',
                             interval: '10m',
-                            color: Colors.redAccent,
-                            onTap: () => _rateCard(state.dueCards.first.id, 1), // 1 = wrong/hard
+                            color: const Color(0xFFEF4444),
+                            onTap: () => _rateCard(state.dueCards.first.id, 1),
                           ),
                           _RateButton(
                             label: 'Good',
                             interval: '1d',
-                            color: Colors.orangeAccent,
-                            onTap: () => _rateCard(state.dueCards.first.id, 3), // 3 = good
+                            color: AppColors.accentOrange,
+                            onTap: () => _rateCard(state.dueCards.first.id, 3),
                           ),
                           _RateButton(
                             label: 'Easy',
                             interval: '4d',
                             color: AppColors.accentGreen,
-                            onTap: () => _rateCard(state.dueCards.first.id, 5), // 5 = perfect
+                            onTap: () => _rateCard(state.dueCards.first.id, 5),
                           ),
                         ],
                       ),
@@ -231,7 +240,7 @@ class _RateButton extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
         decoration: BoxDecoration(
-          color: color.withOpacity(0.1),
+          color: color.withValues(alpha: context.isDark ? 0.18 : 0.1),
           border: Border.all(color: color, width: 2),
           borderRadius: BorderRadius.circular(16),
         ),
@@ -250,7 +259,7 @@ class _RateButton extends StatelessWidget {
             Text(
               interval,
               style: GoogleFonts.outfit(
-                color: color.withOpacity(0.8),
+                color: color.withValues(alpha: 0.8),
                 fontWeight: FontWeight.w600,
                 fontSize: 12,
               ),

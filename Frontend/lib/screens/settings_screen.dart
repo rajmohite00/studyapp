@@ -45,22 +45,21 @@ class SettingsScreen extends ConsumerWidget {
     final user     = ref.watch(authStateProvider).user;
 
     // Adaptive colours
-    final bg      = Theme.of(context).scaffoldBackgroundColor;
-    final cardBg  = isDark ? AppColors.darkCard : Colors.white;
-    final titleC  = isDark ? const Color(0xFFE8E6F8) : AppColors.textPrimary;
-    final subC    = isDark ? const Color(0xFF9B99B0) : AppColors.textSecondary;
-    final divC    = isDark ? const Color(0xFF2E2C42) : const Color(0xFFF3F3F7);
+    final bg      = context.bg;
+    final cardBg  = context.cardBg;
+    final titleC  = context.textPri;
+    final subC    = context.textSec;
+    final divC    = context.divColor;
 
     return Scaffold(
       backgroundColor: bg,
       appBar: AppBar(
-        backgroundColor: isDark ? AppColors.darkSurface : Colors.white,
+        backgroundColor: context.surfaceBg,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         centerTitle: true,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_rounded,
-              color: isDark ? const Color(0xFFE8E6F8) : AppColors.textPrimary),
+          icon: Icon(Icons.arrow_back_rounded, color: context.textPri),
           onPressed: () => context.pop(),
         ),
         title: Text('Settings', style: GoogleFonts.outfit(
@@ -79,7 +78,7 @@ class SettingsScreen extends ConsumerWidget {
             _SwitchTile(
               icon: Icons.dark_mode_outlined,
               label: 'Dark Mode',
-              subtitle: 'Easy on the eyes at night',
+              subtitle: 'Clean dark appearance',
               value: isDark,
               color: const Color(0xFF8B5CF6),
               cardBg: cardBg,
@@ -195,7 +194,7 @@ class SettingsScreen extends ConsumerWidget {
               icon: Icons.info_outline_rounded,
               label: 'About App',
               subtitle: 'StudyCoach AI  v1.0.0',
-              color: AppColors.textSecondary,
+              color: context.textSec,
               cardBg: cardBg, titleColor: titleC, subColor: subC,
               onTap: () => _showAbout(context, isDark, titleC, subC),
             ),
@@ -223,10 +222,10 @@ class SettingsScreen extends ConsumerWidget {
             child: Container(
               width: double.infinity, height: 52,
               decoration: BoxDecoration(
-                color: const Color(0xFFEF4444).withValues(alpha: 0.10),
+                color: isDark ? const Color(0xFF2C1515) : const Color(0xFFEF4444).withValues(alpha: 0.10),
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
-                    color: const Color(0xFFEF4444).withValues(alpha: 0.30)),
+                    color: const Color(0xFFEF4444).withValues(alpha: isDark ? 0.45 : 0.30)),
               ),
               child: Center(child: Row(mainAxisSize: MainAxisSize.min, children: [
                 const Icon(Icons.logout_rounded,
@@ -263,7 +262,7 @@ class SettingsScreen extends ConsumerWidget {
     showDialog(
       context: ctx,
       builder: (_) => AlertDialog(
-        backgroundColor: isDark ? AppColors.darkCard : Colors.white,
+        backgroundColor: ctx.cardBg,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text('StudyCoach AI', style: GoogleFonts.outfit(
             fontWeight: FontWeight.w800, color: titleC)),
@@ -287,7 +286,7 @@ class SettingsScreen extends ConsumerWidget {
           TextButton(
             onPressed: () => Navigator.pop(ctx),
             child: Text('Close', style: GoogleFonts.outfit(
-                color: AppColors.primary, fontWeight: FontWeight.w700)),
+                color: isDark ? const Color(0xFF9B8DF7) : AppColors.primary, fontWeight: FontWeight.w700)),
           ),
         ],
       ),
@@ -298,14 +297,15 @@ class SettingsScreen extends ConsumerWidget {
     showDialog(
       context: ctx,
       builder: (_) => AlertDialog(
+        backgroundColor: ctx.cardBg,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text('Sign Out?', style: GoogleFonts.outfit(fontWeight: FontWeight.w800)),
+        title: Text('Sign Out?', style: GoogleFonts.outfit(fontWeight: FontWeight.w800, color: ctx.textPri)),
         content: Text('You\'ll need to sign in again.',
-            style: GoogleFonts.outfit(color: AppColors.textSecondary, fontSize: 14)),
+            style: GoogleFonts.outfit(color: ctx.textSec, fontSize: 14)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text('Cancel', style: GoogleFonts.outfit(color: AppColors.textPrimary)),
+            child: Text('Cancel', style: GoogleFonts.outfit(color: ctx.textPri)),
           ),
           ElevatedButton(
             onPressed: () async {
@@ -351,10 +351,14 @@ class _SettingsCard extends StatelessWidget {
     decoration: BoxDecoration(
       color: cardBg,
       borderRadius: BorderRadius.circular(18),
-      boxShadow: isDark ? [] : [BoxShadow(
-          color: Colors.black.withValues(alpha: 0.04),
-          blurRadius: 10, offset: const Offset(0, 3))],
-      border: isDark ? Border.all(color: const Color(0xFF2E2C42)) : null,
+      boxShadow: [
+        BoxShadow(
+          color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.04),
+          blurRadius: 10,
+          offset: const Offset(0, 3),
+        )
+      ],
+      border: isDark ? Border.all(color: context.borderCol) : null,
     ),
     child: Column(
       children: items.asMap().entries.map((e) {
@@ -387,7 +391,7 @@ class _SwitchTile extends StatelessWidget {
       Container(
         width: 38, height: 38,
         decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.12),
+            color: color.withValues(alpha: context.isDark ? 0.22 : 0.12),
             borderRadius: BorderRadius.circular(11)),
         child: Icon(icon, color: color, size: 18),
       ),
@@ -400,7 +404,7 @@ class _SwitchTile extends StatelessWidget {
       Switch.adaptive(
         value: value,
         onChanged: onChanged,
-        activeColor: AppColors.primary,
+        activeTrackColor: AppColors.primary,
       ),
     ]),
   );
@@ -426,7 +430,7 @@ class _NavTile extends StatelessWidget {
         Container(
           width: 38, height: 38,
           decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.12),
+              color: color.withValues(alpha: context.isDark ? 0.22 : 0.12),
               borderRadius: BorderRadius.circular(11)),
           child: Icon(icon, color: color, size: 18),
         ),

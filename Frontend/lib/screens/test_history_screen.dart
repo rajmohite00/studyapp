@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../providers/test_provider.dart';
 import '../models/test_model.dart';
 import '../app_theme.dart';
@@ -23,42 +24,62 @@ class _TestHistoryScreenState extends ConsumerState<TestHistoryScreen> {
     final historyAsync = ref.watch(testHistoryProvider);
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.bg,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.surfaceBg,
         elevation: 0,
+        surfaceTintColor: Colors.transparent,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded,
-              size: 18, color: AppColors.textPrimary),
+          icon: Icon(Icons.arrow_back_ios_new_rounded,
+              size: 18, color: context.textPri),
           onPressed: () => context.pop(),
         ),
-        title: const Text('Test History',
-            style: TextStyle(
+        title: Text('Test History',
+            style: GoogleFonts.outfit(
                 fontSize: 18,
                 fontWeight: FontWeight.w800,
-                color: AppColors.textPrimary)),
+                color: context.textPri)),
         actions: [
           IconButton(
-            icon: const Icon(Icons.bar_chart_rounded,
-                color: AppColors.textSecondary),
+            icon: Icon(Icons.bar_chart_rounded,
+                color: context.textSec),
             onPressed: () => context.push('/tests/analytics'),
           ),
         ],
+        bottom: PreferredSize(preferredSize: const Size.fromHeight(1),
+            child: Divider(height: 1, color: context.divColor)),
       ),
       body: Column(
         children: [
           // ── Search + Filter ──────────────────────────────
           Container(
-            color: Colors.white,
+            color: context.surfaceBg,
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
             child: Column(children: [
               TextField(
                 onChanged: (v) =>
                     setState(() => _searchQuery = v.toLowerCase()),
-                decoration: const InputDecoration(
+                style: GoogleFonts.outfit(fontSize: 14, color: context.textPri),
+                decoration: InputDecoration(
                   hintText: 'Search by subject...',
+                  hintStyle: GoogleFonts.outfit(color: context.textLt, fontSize: 13),
                   prefixIcon: Icon(Icons.search_rounded,
-                      color: AppColors.textLight, size: 18),
+                      color: context.textLt, size: 18),
+                  filled: true,
+                  fillColor: context.cardBg,
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide(color: context.borderCol),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide(color: context.borderCol),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(color: AppColors.primary),
+                  ),
                 ),
               ),
               const SizedBox(height: 8),
@@ -89,7 +110,7 @@ class _TestHistoryScreenState extends ConsumerState<TestHistoryScreen> {
                     _FilterChip(
                         label: 'Hard',
                         selected: _filterDifficulty == 'hard',
-                        color: AppColors.accent,
+                        color: const Color(0xFFEF4444),
                         onTap: () =>
                             setState(() => _filterDifficulty = 'hard')),
                     const SizedBox(width: 6),
@@ -103,14 +124,14 @@ class _TestHistoryScreenState extends ConsumerState<TestHistoryScreen> {
               ),
             ]),
           ),
-          const Divider(height: 1, color: Color(0xFFEEEEEE)),
+          Divider(height: 1, color: context.divColor),
 
           // ── List ─────────────────────────────────────────
           Expanded(
             child: historyAsync.when(
               loading: () => ListView(
                 padding: const EdgeInsets.all(16),
-                children: [
+                children: const [
                   ShimmerCard(height: 72),
                   ShimmerCard(height: 72),
                   ShimmerCard(height: 72),
@@ -120,8 +141,8 @@ class _TestHistoryScreenState extends ConsumerState<TestHistoryScreen> {
               ),
               error: (e, _) => Center(
                   child: Text('Error: $e',
-                      style: const TextStyle(
-                          color: AppColors.textSecondary))),
+                      style: GoogleFonts.outfit(
+                          color: context.textSec))),
               data: (tests) {
                 var filtered = tests.where((t) {
                   final matchSearch = _searchQuery.isEmpty ||
@@ -132,16 +153,16 @@ class _TestHistoryScreenState extends ConsumerState<TestHistoryScreen> {
                 }).toList();
 
                 if (filtered.isEmpty) {
-                  return const Center(
+                  return Center(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(Icons.history_rounded,
-                            size: 48, color: AppColors.textLight),
-                        SizedBox(height: 12),
+                            size: 48, color: context.textLt),
+                        const SizedBox(height: 12),
                         Text('No tests found',
-                            style: TextStyle(
-                                color: AppColors.textSecondary,
+                            style: GoogleFonts.outfit(
+                                color: context.textSec,
                                 fontSize: 15,
                                 fontWeight: FontWeight.w600)),
                       ],
@@ -193,16 +214,16 @@ class _FilterChip extends StatelessWidget {
         duration: const Duration(milliseconds: 150),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
         decoration: BoxDecoration(
-          color: selected ? c : Colors.white,
+          color: selected ? c : context.cardBg,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-              color: selected ? c : AppColors.divider),
+              color: selected ? c : context.borderCol),
         ),
         child: Text(label,
-            style: TextStyle(
+            style: GoogleFonts.outfit(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
-                color: selected ? Colors.white : AppColors.textSecondary)),
+                color: selected ? Colors.white : context.textSec)),
       ),
     );
   }
@@ -223,7 +244,8 @@ class _HistoryItem extends StatelessWidget {
         ? AppColors.accentGreen
         : test.percentage >= 50
             ? AppColors.accentOrange
-            : Colors.red.shade400;
+            : const Color(0xFFEF4444);
+    final isDark = context.isDark;
 
     return Dismissible(
       key: Key(test.id),
@@ -233,7 +255,7 @@ class _HistoryItem extends StatelessWidget {
         alignment: Alignment.centerRight,
         padding: const EdgeInsets.only(right: 20),
         decoration: BoxDecoration(
-            color: Colors.red.shade400,
+            color: const Color(0xFFEF4444),
             borderRadius: BorderRadius.circular(14)),
         child:
             const Icon(Icons.delete_outline_rounded, color: Colors.white),
@@ -242,24 +264,26 @@ class _HistoryItem extends StatelessWidget {
         return await showDialog<bool>(
               context: context,
               builder: (_) => AlertDialog(
+                backgroundColor: context.cardBg,
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14)),
-                title: const Text('Delete Test?',
-                    style: TextStyle(fontWeight: FontWeight.w700)),
-                content: const Text(
-                    'This will permanently delete this test record.'),
+                title: Text('Delete Test?',
+                    style: GoogleFonts.outfit(fontWeight: FontWeight.w700, color: context.textPri)),
+                content: Text(
+                    'This will permanently delete this test record.',
+                    style: GoogleFonts.outfit(color: context.textSec)),
                 actions: [
                   TextButton(
                       onPressed: () => Navigator.pop(context, false),
-                      child: const Text('Cancel')),
+                      child: Text('Cancel', style: GoogleFonts.outfit(color: context.textPri))),
                   ElevatedButton(
                       style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.red,
+                          backgroundColor: const Color(0xFFEF4444),
                           minimumSize: Size.zero,
                           padding: const EdgeInsets.symmetric(
                               horizontal: 18, vertical: 8)),
                       onPressed: () => Navigator.pop(context, true),
-                      child: const Text('Delete')),
+                      child: Text('Delete', style: GoogleFonts.outfit(color: Colors.white))),
                 ],
               ),
             ) ??
@@ -272,11 +296,12 @@ class _HistoryItem extends StatelessWidget {
           margin: const EdgeInsets.only(bottom: 10),
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: context.cardBg,
             borderRadius: BorderRadius.circular(14),
+            border: isDark ? Border.all(color: context.borderCol) : null,
             boxShadow: [
               BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.04),
+                  color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.04),
                   blurRadius: 6,
                   offset: const Offset(0, 2))
             ],
@@ -286,12 +311,12 @@ class _HistoryItem extends StatelessWidget {
               width: 46,
               height: 46,
               decoration: BoxDecoration(
-                color: clr.withValues(alpha: 0.12),
+                color: clr.withValues(alpha: isDark ? 0.2 : 0.12),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Center(
                 child: Text(test.grade,
-                    style: TextStyle(
+                    style: GoogleFonts.outfit(
                         fontWeight: FontWeight.w900,
                         fontSize: 18,
                         color: clr)),
@@ -303,20 +328,20 @@ class _HistoryItem extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(test.subject,
-                      style: const TextStyle(
+                      style: GoogleFonts.outfit(
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary)),
+                          color: context.textPri)),
                   const SizedBox(height: 2),
                   Text(
                     '${_capitalize(test.difficulty)} · ${test.questionCount} Qs · ${_fmtDate(test.submittedAt)}',
-                    style: const TextStyle(
-                        fontSize: 11, color: AppColors.textSecondary),
+                    style: GoogleFonts.outfit(
+                        fontSize: 11, color: context.textSec),
                   ),
                   const SizedBox(height: 4),
                   Row(children: [
                     Text('${test.correct}/${test.totalQuestions}',
-                        style: TextStyle(
+                        style: GoogleFonts.outfit(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
                             color: clr)),
@@ -324,21 +349,21 @@ class _HistoryItem extends StatelessWidget {
                     Container(
                         width: 1,
                         height: 10,
-                        color: AppColors.divider),
+                        color: context.divColor),
                     const SizedBox(width: 8),
                     Text(test.passed ? 'Passed' : 'Failed',
-                        style: TextStyle(
+                        style: GoogleFonts.outfit(
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
                             color: test.passed
                                 ? AppColors.accentGreen
-                                : Colors.red.shade400)),
+                                : const Color(0xFFEF4444))),
                   ]),
                 ],
               ),
             ),
             Text('${test.percentage}%',
-                style: TextStyle(
+                style: GoogleFonts.outfit(
                     fontWeight: FontWeight.w800,
                     fontSize: 16,
                     color: clr)),

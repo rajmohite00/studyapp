@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../providers/ai_coach_provider.dart';
 import '../models/chat_message_model.dart';
@@ -65,7 +64,7 @@ class _AiScreenState extends ConsumerState<AiScreen> {
     ref.listen(aiCoachProvider, (_, __) => _scrollToBottom());
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.bg,
       appBar: _buildAppBar(context, state),
       body: Column(children: [
         Expanded(
@@ -84,34 +83,36 @@ class _AiScreenState extends ConsumerState<AiScreen> {
     );
   }
 
-  AppBar _buildAppBar(BuildContext context, AiCoachState state) => AppBar(
-    backgroundColor: Colors.white,
-    elevation: 0,
-    surfaceTintColor: Colors.transparent,
-    centerTitle: true,
-    title: Row(mainAxisSize: MainAxisSize.min, children: [
-      Container(
-        width: 32, height: 32,
-        decoration: const BoxDecoration(
-            gradient: AppColors.heroGradient, shape: BoxShape.circle),
-        child: const Icon(Icons.auto_awesome_rounded, color: Colors.white, size: 16),
-      ),
-      const SizedBox(width: 8),
-      Text('AI Tutor', style: GoogleFonts.outfit(
-          fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
-    ]),
-    actions: [
-      if (state.messages.isNotEmpty)
-        IconButton(
-          icon: const Icon(Icons.delete_outline_rounded,
-              color: AppColors.textSecondary, size: 22),
-          onPressed: () => ref.read(aiCoachProvider.notifier).clearChat(),
-          tooltip: 'Clear chat',
+  AppBar _buildAppBar(BuildContext context, AiCoachState state) {
+    return AppBar(
+      backgroundColor: context.surfaceBg,
+      elevation: 0,
+      surfaceTintColor: Colors.transparent,
+      centerTitle: true,
+      title: Row(mainAxisSize: MainAxisSize.min, children: [
+        Container(
+          width: 32, height: 32,
+          decoration: const BoxDecoration(
+              gradient: AppColors.heroGradient, shape: BoxShape.circle),
+          child: const Icon(Icons.auto_awesome_rounded, color: Colors.white, size: 16),
         ),
-    ],
-    bottom: const PreferredSize(preferredSize: Size.fromHeight(1),
-        child: Divider(height: 1, color: Color(0xFFF0F0F5))),
-  );
+        const SizedBox(width: 8),
+        Text('AI Tutor', style: GoogleFonts.outfit(
+            fontSize: 17, fontWeight: FontWeight.w700, color: context.textPri)),
+      ]),
+      actions: [
+        if (state.messages.isNotEmpty)
+          IconButton(
+            icon: Icon(Icons.delete_outline_rounded,
+                color: context.textSec, size: 22),
+            onPressed: () => ref.read(aiCoachProvider.notifier).clearChat(),
+            tooltip: 'Clear chat',
+          ),
+      ],
+      bottom: PreferredSize(preferredSize: const Size.fromHeight(1),
+          child: Divider(height: 1, color: context.divColor)),
+    );
+  }
 
   Widget _buildWelcome() {
     return SingleChildScrollView(
@@ -123,19 +124,24 @@ class _AiScreenState extends ConsumerState<AiScreen> {
           decoration: BoxDecoration(
             gradient: AppColors.heroGradient,
             shape: BoxShape.circle,
-            boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.28),
-                blurRadius: 22, offset: const Offset(0, 8))],
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.primary.withValues(alpha: context.isDark ? 0.45 : 0.28),
+                blurRadius: 22,
+                offset: const Offset(0, 8),
+              )
+            ],
           ),
           child: const Icon(Icons.auto_awesome_rounded, color: Colors.white, size: 32),
         ),
         const SizedBox(height: 18),
         Text('How can I help you study?',
             style: GoogleFonts.outfit(fontSize: 20, fontWeight: FontWeight.w800,
-                color: AppColors.textPrimary, letterSpacing: -0.3),
+                color: context.textPri, letterSpacing: -0.3),
             textAlign: TextAlign.center),
         const SizedBox(height: 6),
         Text('Ask anything — concepts, quizzes, summaries',
-            style: GoogleFonts.outfit(fontSize: 13, color: AppColors.textSecondary),
+            style: GoogleFonts.outfit(fontSize: 13, color: context.textSec),
             textAlign: TextAlign.center),
         const SizedBox(height: 28),
         ..._prompts.map((p) => _PromptCard(
@@ -168,37 +174,46 @@ class _PromptCard extends StatelessWidget {
       required this.subtitle, required this.onTap});
 
   @override
-  Widget build(BuildContext context) => GestureDetector(
-    onTap: onTap,
-    child: Container(
-      width: double.infinity,
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFEAE8F4)),
-        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 8, offset: const Offset(0, 2))],
-      ),
-      child: Row(children: [
-        Container(
-          width: 40, height: 40,
-          decoration: BoxDecoration(color: AppColors.primaryLight,
-              borderRadius: BorderRadius.circular(11)),
-          child: Icon(icon, color: AppColors.primary, size: 20),
+  Widget build(BuildContext context) {
+    final isDark = context.isDark;
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: double.infinity,
+        margin: const EdgeInsets.only(bottom: 10),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: context.cardBg,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: context.borderCol),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.04),
+              blurRadius: 8,
+              offset: const Offset(0, 2),
+            )
+          ],
         ),
-        const SizedBox(width: 14),
-        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(title, style: GoogleFonts.outfit(fontSize: 14,
-              fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
-          Text(subtitle, style: GoogleFonts.outfit(fontSize: 12,
-              color: AppColors.textSecondary)),
-        ])),
-        const Icon(Icons.arrow_forward_ios_rounded, size: 14, color: AppColors.textLight),
-      ]),
-    ),
-  );
+        child: Row(children: [
+          Container(
+            width: 40, height: 40,
+            decoration: BoxDecoration(
+                color: isDark ? AppColors.primary.withValues(alpha: 0.22) : AppColors.primaryLight,
+                borderRadius: BorderRadius.circular(11)),
+            child: Icon(icon, color: isDark ? const Color(0xFF9B8DF7) : AppColors.primary, size: 20),
+          ),
+          const SizedBox(width: 14),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(title, style: GoogleFonts.outfit(fontSize: 14,
+                fontWeight: FontWeight.w700, color: context.textPri)),
+            Text(subtitle, style: GoogleFonts.outfit(fontSize: 12,
+                color: context.textSec)),
+          ])),
+          Icon(Icons.arrow_forward_ios_rounded, size: 14, color: context.textLt),
+        ]),
+      ),
+    );
+  }
 }
 
 // ── Chat Bubble ───────────────────────────────────────────────────────────────
@@ -209,6 +224,7 @@ class _ChatBubble extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isUser = msg.isUser;
+    final isDark = context.isDark;
     return Padding(
       padding: EdgeInsets.only(
         bottom: 12,
@@ -232,19 +248,30 @@ class _ChatBubble extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               decoration: BoxDecoration(
-                color: isUser ? AppColors.primary : Colors.white,
+                color: isUser ? AppColors.primary : context.cardBg,
                 borderRadius: BorderRadius.only(
                   topLeft: const Radius.circular(18),
                   topRight: const Radius.circular(18),
                   bottomLeft: Radius.circular(isUser ? 18 : 4),
                   bottomRight: Radius.circular(isUser ? 4 : 18),
                 ),
-                boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.05),
-                    blurRadius: 6, offset: const Offset(0, 2))],
+                border: (!isUser && isDark) ? Border.all(color: context.borderCol) : null,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.05),
+                    blurRadius: 6,
+                    offset: const Offset(0, 2),
+                  )
+                ],
               ),
-              child: Text(msg.content,
-                  style: GoogleFonts.outfit(fontSize: 14, height: 1.55,
-                      color: isUser ? Colors.white : AppColors.textPrimary)),
+              child: Text(
+                msg.content,
+                style: GoogleFonts.outfit(
+                  fontSize: 14,
+                  height: 1.55,
+                  color: isUser ? Colors.white : context.textPri,
+                ),
+              ),
             ),
           ),
         ],
@@ -259,7 +286,7 @@ class _ErrorBanner extends StatelessWidget {
   const _ErrorBanner({required this.msg});
   @override
   Widget build(BuildContext context) => Container(
-    color: const Color(0xFFFFF4F4),
+    color: context.isDark ? const Color(0xFF331616) : const Color(0xFFFFF4F4),
     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
     child: Row(children: [
       const Icon(Icons.warning_amber_rounded, color: Color(0xFFEF4444), size: 16),
@@ -280,8 +307,9 @@ class _InputBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = context.isDark;
     return Container(
-      color: Colors.white,
+      color: context.surfaceBg,
       padding: EdgeInsets.fromLTRB(
           16, 10, 16, MediaQuery.of(context).padding.bottom + 10),
       child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
@@ -289,12 +317,12 @@ class _InputBar extends StatelessWidget {
           child: Container(
             constraints: const BoxConstraints(maxHeight: 120),
             decoration: BoxDecoration(
-              color: AppColors.background,
+              color: context.bg,
               borderRadius: BorderRadius.circular(24),
               border: Border.all(
                   color: hasText
                       ? AppColors.primary.withValues(alpha: 0.4)
-                      : const Color(0xFFE8E6F0),
+                      : context.divColor,
                   width: hasText ? 1.5 : 1),
             ),
             child: TextField(
@@ -302,10 +330,10 @@ class _InputBar extends StatelessWidget {
               maxLines: null,
               keyboardType: TextInputType.multiline,
               textCapitalization: TextCapitalization.sentences,
-              style: GoogleFonts.outfit(fontSize: 14, color: AppColors.textPrimary),
+              style: GoogleFonts.outfit(fontSize: 14, color: context.textPri),
               decoration: InputDecoration(
                 hintText: 'Ask anything...',
-                hintStyle: GoogleFonts.outfit(color: AppColors.textLight, fontSize: 14),
+                hintStyle: GoogleFonts.outfit(color: context.textLt, fontSize: 14),
                 border: InputBorder.none,
                 contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
               ),
@@ -321,7 +349,7 @@ class _InputBar extends StatelessWidget {
             width: 46, height: 46,
             decoration: BoxDecoration(
               gradient: (hasText && !isLoading) ? AppColors.heroGradient : null,
-              color: (hasText && !isLoading) ? null : AppColors.divider,
+              color: (hasText && !isLoading) ? null : (isDark ? context.cardBg : AppColors.divider),
               shape: BoxShape.circle,
               boxShadow: (hasText && !isLoading)
                   ? [BoxShadow(color: AppColors.primary.withValues(alpha: 0.35),
@@ -330,7 +358,7 @@ class _InputBar extends StatelessWidget {
             ),
             child: Icon(
               isLoading ? Icons.more_horiz_rounded : Icons.send_rounded,
-              color: (hasText && !isLoading) ? Colors.white : AppColors.textLight,
+              color: (hasText && !isLoading) ? Colors.white : context.textLt,
               size: 20,
             ),
           ),

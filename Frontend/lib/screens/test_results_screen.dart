@@ -32,7 +32,7 @@ class _TestResultsState extends ConsumerState<TestResultsScreen> {
     builder: (ctx, snap) {
       if (snap.connectionState == ConnectionState.waiting) {
         return Scaffold(
-          backgroundColor: AppColors.background,
+          backgroundColor: ctx.bg,
           body: SafeArea(child: SingleChildScrollView(
             padding: const EdgeInsets.all(16),
             child: Column(children: [
@@ -47,13 +47,16 @@ class _TestResultsState extends ConsumerState<TestResultsScreen> {
         );
       }
       if (snap.hasError || snap.data == null) {
-        return Scaffold(body: Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text('Could not load results',
-              style: GoogleFonts.outfit(color: AppColors.textSecondary)),
-          const SizedBox(height: 12),
-          ElevatedButton(onPressed: () => context.go('/home/tests'),
-              child: Text('Go Back', style: GoogleFonts.outfit())),
-        ])));
+        return Scaffold(
+          backgroundColor: ctx.bg,
+          body: Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Text('Could not load results',
+                style: GoogleFonts.outfit(color: ctx.textSec)),
+            const SizedBox(height: 12),
+            ElevatedButton(onPressed: () => context.go('/home/tests'),
+                child: Text('Go Back', style: GoogleFonts.outfit())),
+          ])),
+        );
       }
       return _ResultsBody(test: snap.data!);
     },
@@ -75,27 +78,29 @@ class _ResultsBody extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final analysis = ref.watch(analysisProvider);
+    final isDark = context.isDark;
+
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.bg,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.surfaceBg,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         centerTitle: true,
         leading: IconButton(
-          icon: const Icon(Icons.close_rounded, color: AppColors.textPrimary),
+          icon: Icon(Icons.close_rounded, color: context.textPri),
           onPressed: () => context.canPop() ? context.pop() : context.go('/home/tests'),
         ),
         title: Text('Test Result', style: GoogleFonts.outfit(
-            fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+            fontSize: 18, fontWeight: FontWeight.w700, color: context.textPri)),
         actions: [
           IconButton(
-            icon: const Icon(Icons.ios_share_rounded, color: AppColors.textSecondary),
+            icon: Icon(Icons.ios_share_rounded, color: context.textSec),
             onPressed: () => context.push('/tests/report/${test.id}'),
           ),
         ],
-        bottom: const PreferredSize(preferredSize: Size.fromHeight(1),
-            child: Divider(height: 1, color: Color(0xFFF0F0F5))),
+        bottom: PreferredSize(preferredSize: const Size.fromHeight(1),
+            child: Divider(height: 1, color: context.divColor)),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
@@ -105,15 +110,21 @@ class _ResultsBody extends ConsumerWidget {
             width: double.infinity,
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: context.cardBg,
               borderRadius: BorderRadius.circular(22),
-              boxShadow: [BoxShadow(color: _gradeColor.withValues(alpha: 0.12),
-                  blurRadius: 20, offset: const Offset(0, 6))],
+              border: isDark ? Border.all(color: context.borderCol) : null,
+              boxShadow: [
+                BoxShadow(
+                  color: _gradeColor.withValues(alpha: isDark ? 0.25 : 0.12),
+                  blurRadius: 20,
+                  offset: const Offset(0, 6),
+                )
+              ],
             ),
             child: Column(children: [
               Text('${test.subject} — ${test.difficulty[0].toUpperCase()}${test.difficulty.substring(1)}',
                   style: GoogleFonts.outfit(fontSize: 15, fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary),
+                      color: context.textPri),
                   textAlign: TextAlign.center),
               const SizedBox(height: 20),
               // Circular ring
@@ -124,7 +135,7 @@ class _ResultsBody extends ConsumerWidget {
                     size: const Size(160, 160),
                     painter: _RingPainter(
                         value: test.percentage / 100,
-                        trackColor: AppColors.primaryLight,
+                        trackColor: isDark ? context.surfaceBg : AppColors.primaryLight,
                         arcColor: _gradeColor,
                         strokeWidth: 14),
                   ),
@@ -133,7 +144,7 @@ class _ResultsBody extends ConsumerWidget {
                         fontSize: 34, fontWeight: FontWeight.w900, color: _gradeColor)),
                     Text(test.grade, style: GoogleFonts.outfit(
                         fontSize: 16, fontWeight: FontWeight.w700,
-                        color: AppColors.textSecondary)),
+                        color: context.textSec)),
                   ]),
                 ]),
               ),
@@ -160,10 +171,16 @@ class _ResultsBody extends ConsumerWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: context.cardBg,
               borderRadius: BorderRadius.circular(18),
-              boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.04),
-                  blurRadius: 10, offset: const Offset(0, 3))],
+              border: isDark ? Border.all(color: context.borderCol) : null,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.04),
+                  blurRadius: 10,
+                  offset: const Offset(0, 3),
+                )
+              ],
             ),
             child: Row(children: [
               _StatCol(icon: Icons.timer_outlined, label: 'Time Taken',
@@ -183,22 +200,23 @@ class _ResultsBody extends ConsumerWidget {
             Container(
               padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
-                  color: AppColors.primaryLight, borderRadius: BorderRadius.circular(18)),
+                  color: isDark ? AppColors.primary.withValues(alpha: 0.22) : AppColors.primaryLight,
+                  borderRadius: BorderRadius.circular(18)),
               child: Row(children: [
                 const SizedBox(width: 18, height: 18,
                     child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary)),
                 const SizedBox(width: 12),
                 Text('Generating AI insights…', style: GoogleFonts.outfit(
-                    fontSize: 13, color: AppColors.primary)),
+                    fontSize: 13, color: isDark ? const Color(0xFF9B8DF7) : AppColors.primary)),
               ]),
             )
           else if (analysis.test?.aiAnalysis != null) ...[
             Container(
               padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
-                color: AppColors.primaryLight,
+                color: isDark ? AppColors.primary.withValues(alpha: 0.18) : AppColors.primaryLight,
                 borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: AppColors.primary.withValues(alpha: 0.20)),
+                border: Border.all(color: AppColors.primary.withValues(alpha: isDark ? 0.35 : 0.20)),
               ),
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Container(
@@ -211,14 +229,14 @@ class _ResultsBody extends ConsumerWidget {
                 const SizedBox(width: 12),
                 Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text('AI Insight', style: GoogleFonts.outfit(
-                      fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.primary)),
+                      fontSize: 14, fontWeight: FontWeight.w700, color: isDark ? const Color(0xFF9B8DF7) : AppColors.primary)),
                   const SizedBox(height: 4),
                   Text(
                     analysis.test!.aiAnalysis!.motivationMessage.isNotEmpty
                         ? analysis.test!.aiAnalysis!.motivationMessage
                         : analysis.test!.aiAnalysis!.personalizedFeedback,
                     style: GoogleFonts.outfit(fontSize: 13,
-                        color: AppColors.primaryDark, height: 1.5),
+                        color: isDark ? const Color(0xFFE0DCFE) : AppColors.primaryDark, height: 1.5),
                   ),
                 ])),
               ]),
@@ -233,7 +251,7 @@ class _ResultsBody extends ConsumerWidget {
               icon: Icons.check_circle_outline_rounded,
               iconColor: const Color(0xFF10B981),
               topics: analysis.test!.aiAnalysis!.strongTopics,
-              chipColor: const Color(0xFFECFDF5),
+              chipColor: isDark ? const Color(0xFF122C20) : const Color(0xFFECFDF5),
               textColor: const Color(0xFF10B981),
             ),
             const SizedBox(height: 16),
@@ -246,13 +264,13 @@ class _ResultsBody extends ConsumerWidget {
               icon: Icons.warning_amber_rounded,
               iconColor: const Color(0xFFEF4444),
               topics: analysis.test!.aiAnalysis!.weakTopics,
-              chipColor: const Color(0xFFFFF0F0),
+              chipColor: isDark ? const Color(0xFF2C1515) : const Color(0xFFFFF0F0),
               textColor: const Color(0xFFEF4444),
             ),
             const SizedBox(height: 16),
           ],
 
-          // ── Action buttons ────────────────────────────
+          // ── Action buttons ────────────────────
           GestureDetector(
             onTap: () => context.push('/tests/report/${test.id}'),
             child: Container(
@@ -260,8 +278,13 @@ class _ResultsBody extends ConsumerWidget {
               decoration: BoxDecoration(
                   gradient: AppColors.heroGradient,
                   borderRadius: BorderRadius.circular(16),
-                  boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.28),
-                      blurRadius: 12, offset: const Offset(0, 4))]),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.primary.withValues(alpha: isDark ? 0.35 : 0.28),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
+                    )
+                  ]),
               child: Center(child: Row(mainAxisSize: MainAxisSize.min, children: [
                 const Icon(Icons.description_outlined, color: Colors.white, size: 18),
                 const SizedBox(width: 8),
@@ -276,15 +299,15 @@ class _ResultsBody extends ConsumerWidget {
             child: Container(
               width: double.infinity, height: 52,
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: context.cardBg,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: AppColors.primary.withValues(alpha: 0.40), width: 1.5),
+                border: Border.all(color: AppColors.primary.withValues(alpha: isDark ? 0.5 : 0.40), width: 1.5),
               ),
               child: Center(child: Row(mainAxisSize: MainAxisSize.min, children: [
-                const Icon(Icons.replay_rounded, color: AppColors.primary, size: 18),
+                Icon(Icons.replay_rounded, color: isDark ? const Color(0xFF9B8DF7) : AppColors.primary, size: 18),
                 const SizedBox(width: 8),
                 Text('Take Another Test', style: GoogleFonts.outfit(
-                    fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.primary)),
+                    fontSize: 15, fontWeight: FontWeight.w700, color: isDark ? const Color(0xFF9B8DF7) : AppColors.primary)),
               ])),
             ),
           ),
@@ -309,11 +332,11 @@ class _ScoreChip extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(vertical: 12),
     decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.08), borderRadius: BorderRadius.circular(12)),
+        color: color.withValues(alpha: context.isDark ? 0.18 : 0.08), borderRadius: BorderRadius.circular(12)),
     child: Column(children: [
       Text(value, style: GoogleFonts.outfit(fontSize: 22,
           fontWeight: FontWeight.w800, color: color)),
-      Text(label, style: GoogleFonts.outfit(fontSize: 11, color: AppColors.textSecondary)),
+      Text(label, style: GoogleFonts.outfit(fontSize: 11, color: context.textSec)),
     ]),
   );
 }
@@ -325,12 +348,12 @@ class _StatCol extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Expanded(
     child: Column(children: [
-      Icon(icon, size: 16, color: AppColors.textSecondary),
+      Icon(icon, size: 16, color: context.textSec),
       const SizedBox(height: 6),
       Text(value, style: GoogleFonts.outfit(fontSize: 16,
-          fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+          fontWeight: FontWeight.w800, color: context.textPri)),
       Text(label, style: GoogleFonts.outfit(fontSize: 11,
-          color: AppColors.textSecondary), textAlign: TextAlign.center),
+          color: context.textSec), textAlign: TextAlign.center),
     ]),
   );
 }
@@ -338,7 +361,7 @@ class _StatCol extends StatelessWidget {
 class _VDivider extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
-      Container(width: 1, height: 44, color: const Color(0xFFF0F0F5));
+      Container(width: 1, height: 44, color: context.divColor);
 }
 
 class _TopicsSection extends StatelessWidget {
@@ -351,35 +374,44 @@ class _TopicsSection extends StatelessWidget {
       required this.textColor, required this.topics});
 
   @override
-  Widget build(BuildContext context) => Container(
-    width: double.infinity,
-    padding: const EdgeInsets.all(18),
-    decoration: BoxDecoration(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(18),
-      boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.04),
-          blurRadius: 8, offset: const Offset(0, 2))],
-    ),
-    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Row(children: [
-        Icon(icon, size: 16, color: iconColor),
-        const SizedBox(width: 6),
-        Text(title, style: GoogleFonts.outfit(fontSize: 15,
-            fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
-      ]),
-      const SizedBox(height: 12),
-      Wrap(spacing: 8, runSpacing: 8,
-        children: topics.map((t) => Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          decoration: BoxDecoration(color: chipColor,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: textColor.withValues(alpha: 0.25))),
-          child: Text(t, style: GoogleFonts.outfit(fontSize: 12,
-              fontWeight: FontWeight.w600, color: textColor)),
-        )).toList(),
+  Widget build(BuildContext context) {
+    final isDark = context.isDark;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: context.cardBg,
+        borderRadius: BorderRadius.circular(18),
+        border: isDark ? Border.all(color: context.borderCol) : null,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.04),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          )
+        ],
       ),
-    ]),
-  );
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Icon(icon, size: 16, color: iconColor),
+          const SizedBox(width: 6),
+          Text(title, style: GoogleFonts.outfit(fontSize: 15,
+              fontWeight: FontWeight.w700, color: context.textPri)),
+        ]),
+        const SizedBox(height: 12),
+        Wrap(spacing: 8, runSpacing: 8,
+          children: topics.map((t) => Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(color: chipColor,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: textColor.withValues(alpha: isDark ? 0.4 : 0.25))),
+            child: Text(t, style: GoogleFonts.outfit(fontSize: 12,
+                fontWeight: FontWeight.w600, color: textColor)),
+          )).toList(),
+        ),
+      ]),
+    );
+  }
 }
 
 // ── Ring Painter ──────────────────────────────────────────────────────────────

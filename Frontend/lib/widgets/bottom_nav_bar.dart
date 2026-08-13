@@ -18,11 +18,18 @@ class BottomNavBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = context.isDark;
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
-        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.08),
-            blurRadius: 20, offset: const Offset(0, -4))],
+        color: context.surfaceBg,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: isDark ? 0.4 : 0.08),
+            blurRadius: 20,
+            offset: const Offset(0, -4),
+          )
+        ],
+        border: isDark ? Border(top: BorderSide(color: context.divColor, width: 0.5)) : null,
       ),
       child: SafeArea(
         top: false,
@@ -43,20 +50,20 @@ class BottomNavBar extends StatelessWidget {
                           horizontal: sel ? 14 : 6, vertical: 5),
                       decoration: BoxDecoration(
                         color: sel
-                            ? AppColors.primary.withValues(alpha: 0.12)
+                            ? AppColors.primary.withValues(alpha: isDark ? 0.22 : 0.12)
                             : Colors.transparent,
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Icon(sel ? _items[i].$2 : _items[i].$1,
                           size: 22,
-                          color: sel ? AppColors.primary : AppColors.textLight),
+                          color: sel ? (isDark ? const Color(0xFF9B8DF7) : AppColors.primary) : context.textLt),
                     ),
                     const SizedBox(height: 2),
                     Text(_items[i].$3,
                         style: TextStyle(
                             fontSize: 10,
                             fontWeight: sel ? FontWeight.w700 : FontWeight.w500,
-                            color: sel ? AppColors.primary : AppColors.textLight)),
+                            color: sel ? (isDark ? const Color(0xFF9B8DF7) : AppColors.primary) : context.textLt)),
                   ]),
                 ),
               );

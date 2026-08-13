@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../app_theme.dart';
 import '../providers/auth_provider.dart';
 import '../widgets/primary_button.dart';
@@ -66,7 +67,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content: Text('Failed to save: $e'),
-          backgroundColor: const Color(0xFFE07A5F),
+          backgroundColor: const Color(0xFFEF4444),
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ));
@@ -81,16 +82,20 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
     return LoadingOverlay(
       isLoading: authState.isLoading,
       child: Scaffold(
-        backgroundColor: AppColors.surface,
+        backgroundColor: context.bg,
       appBar: AppBar(
-        title: const Text('Setup Profile'),
-        backgroundColor: Colors.white,
+        title: Text('Setup Profile', style: GoogleFonts.outfit(fontWeight: FontWeight.w700, color: context.textPri)),
+        backgroundColor: context.surfaceBg,
         elevation: 0,
         shadowColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
+        leading: IconButton(
+          icon: Icon(Icons.arrow_back_rounded, color: context.textPri),
+          onPressed: () => context.pop(),
+        ),
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(1),
-          child: Container(height: 1, color: AppColors.divider),
+          child: Divider(height: 1, color: context.divColor),
         ),
       ),
       body: SingleChildScrollView(
@@ -134,9 +139,21 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                 Expanded(
                   child: TextField(
                     controller: _subjectCtrl,
-                    decoration: const InputDecoration(
+                    style: GoogleFonts.outfit(fontSize: 14, color: context.textPri),
+                    decoration: InputDecoration(
                       hintText: 'e.g. Physics, Maths',
-                      prefixIcon: Icon(Icons.add_circle_outline_rounded, size: 20),
+                      hintStyle: GoogleFonts.outfit(color: context.textLt, fontSize: 13),
+                      prefixIcon: Icon(Icons.add_circle_outline_rounded, size: 20, color: context.textLt),
+                      filled: true,
+                      fillColor: context.cardBg,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(color: context.borderCol),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(color: context.borderCol),
+                      ),
                     ),
                     onSubmitted: (_) => _addSubject(),
                     textCapitalization: TextCapitalization.words,
@@ -164,18 +181,18 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                 children: _subjects.map((s) => Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   decoration: BoxDecoration(
-                    color: AppColors.primary.withOpacity(0.08),
+                    color: AppColors.primary.withValues(alpha: context.isDark ? 0.2 : 0.08),
                     borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: AppColors.primary.withOpacity(0.2)),
+                    border: Border.all(color: AppColors.primary.withValues(alpha: context.isDark ? 0.4 : 0.2)),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(s, style: const TextStyle(color: AppColors.primary, fontSize: 13, fontWeight: FontWeight.w600)),
+                      Text(s, style: GoogleFonts.outfit(color: context.isDark ? const Color(0xFF9B8DF7) : AppColors.primary, fontSize: 13, fontWeight: FontWeight.w600)),
                       const SizedBox(width: 6),
                       GestureDetector(
                         onTap: () => setState(() => _subjects.remove(s)),
-                        child: const Icon(Icons.close_rounded, size: 14, color: AppColors.primary),
+                        child: Icon(Icons.close_rounded, size: 14, color: context.isDark ? const Color(0xFF9B8DF7) : AppColors.primary),
                       ),
                     ],
                   ),
@@ -205,9 +222,9 @@ class _SectionLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(
         children: [
-          Icon(icon, size: 16, color: AppColors.primary),
+          Icon(icon, size: 16, color: context.isDark ? const Color(0xFF9B8DF7) : AppColors.primary),
           const SizedBox(width: 6),
-          Text(label, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+          Text(label, style: GoogleFonts.outfit(fontSize: 14, fontWeight: FontWeight.w700, color: context.textPri)),
         ],
       );
 }
@@ -219,30 +236,33 @@ class _SelectChip extends StatelessWidget {
   const _SelectChip({required this.label, required this.selected, required this.onTap});
 
   @override
-  Widget build(BuildContext context) => GestureDetector(
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 160),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-          decoration: BoxDecoration(
-            color: selected ? AppColors.primary : Colors.white,
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(
-              color: selected ? AppColors.primary : AppColors.divider,
-              width: selected ? 2 : 1,
-            ),
-            boxShadow: selected
-                ? [BoxShadow(color: AppColors.primary.withOpacity(0.18), blurRadius: 8, offset: const Offset(0, 3))]
-                : [],
+  Widget build(BuildContext context) {
+    final isDark = context.isDark;
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 160),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        decoration: BoxDecoration(
+          color: selected ? AppColors.primary : context.cardBg,
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(
+            color: selected ? AppColors.primary : context.borderCol,
+            width: selected ? 2 : 1,
           ),
-          child: Text(
-            label,
-            style: TextStyle(
-              color: selected ? Colors.white : AppColors.textPrimary,
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-            ),
+          boxShadow: selected
+              ? [BoxShadow(color: AppColors.primary.withValues(alpha: isDark ? 0.35 : 0.18), blurRadius: 8, offset: const Offset(0, 3))]
+              : [],
+        ),
+        child: Text(
+          label,
+          style: GoogleFonts.outfit(
+            color: selected ? Colors.white : context.textPri,
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
           ),
         ),
-      );
+      ),
+    );
+  }
 }

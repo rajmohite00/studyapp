@@ -33,6 +33,8 @@ class _ShimmerBoxState extends State<ShimmerBox>
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return AnimatedBuilder(
       animation: _ctrl,
       builder: (_, __) {
@@ -44,11 +46,17 @@ class _ShimmerBoxState extends State<ShimmerBox>
             gradient: LinearGradient(
               begin: Alignment(-1.0 + 2.0 * _ctrl.value, 0),
               end: Alignment(1.0 + 2.0 * _ctrl.value, 0),
-              colors: const [
-                Color(0xFFEEEEEE),
-                Color(0xFFF5F5F5),
-                Color(0xFFEEEEEE),
-              ],
+              colors: isDark
+                  ? const [
+                      Color(0xFF202024),
+                      Color(0xFF2C2C32),
+                      Color(0xFF202024),
+                    ]
+                  : const [
+                      Color(0xFFEEEEEE),
+                      Color(0xFFF5F5F5),
+                      Color(0xFFEEEEEE),
+                    ],
               stops: const [0.0, 0.5, 1.0],
             ),
           ),
@@ -65,14 +73,16 @@ class ShimmerCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Container(
       width: double.infinity,
       constraints: BoxConstraints(minHeight: height),
       margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: isDark ? const Color(0xFF202024) : Colors.white,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFEEEEEE)),
+        border: Border.all(color: isDark ? const Color(0xFF2C2C32) : const Color(0xFFEEEEEE)),
       ),
       padding: const EdgeInsets.all(14),
       child: Column(
@@ -96,6 +106,8 @@ class ShimmerStatRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Row(
       children: List.generate(3, (i) => Expanded(
         child: Container(
@@ -103,9 +115,9 @@ class ShimmerStatRow extends StatelessWidget {
           margin: EdgeInsets.only(right: i < 2 ? 10 : 0),
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: isDark ? const Color(0xFF202024) : Colors.white,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: const Color(0xFFEEEEEE)),
+            border: Border.all(color: isDark ? const Color(0xFF2C2C32) : const Color(0xFFEEEEEE)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

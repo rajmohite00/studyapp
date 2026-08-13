@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../providers/auth_provider.dart';
 import '../widgets/loading_overlay.dart';
 import '../app_theme.dart';
@@ -39,7 +40,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
     if (s.error != null) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: Text(s.error!),
-        backgroundColor: const Color(0xFFE53E3E),
+        backgroundColor: const Color(0xFFEF4444),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         margin: const EdgeInsets.all(16),
@@ -50,10 +51,12 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(authStateProvider);
+    final isDark = context.isDark;
+
     return LoadingOverlay(
       isLoading: state.isLoading,
       child: Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: context.bg,
         body: SafeArea(
           child: SingleChildScrollView(
             padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -68,10 +71,11 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                     child: Container(
                       width: 40, height: 40,
                       decoration: BoxDecoration(
-                          color: const Color(0xFFF5F5F8),
-                          borderRadius: BorderRadius.circular(10)),
-                      child: const Icon(Icons.arrow_back_rounded,
-                          size: 20, color: AppColors.textPrimary),
+                          color: context.cardBg,
+                          borderRadius: BorderRadius.circular(10),
+                          border: isDark ? Border.all(color: context.borderCol) : null),
+                      child: Icon(Icons.arrow_back_rounded,
+                          size: 20, color: context.textPri),
                     ),
                   ),
                   const SizedBox(height: 36),
@@ -85,61 +89,64 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                         color: Colors.white, size: 26),
                   ),
                   const SizedBox(height: 20),
-                  const Text('Create account',
-                      style: TextStyle(
+                  Text('Create account',
+                      style: GoogleFonts.outfit(
                           fontSize: 28,
                           fontWeight: FontWeight.w800,
-                          color: AppColors.textPrimary,
+                          color: context.textPri,
                           letterSpacing: -0.5)),
                   const SizedBox(height: 6),
-                  const Text('Start your AI-powered study journey',
-                      style: TextStyle(
+                  Text('Start your AI-powered study journey',
+                      style: GoogleFonts.outfit(
                           fontSize: 14,
-                          color: AppColors.textSecondary,
+                          color: context.textSec,
                           height: 1.4)),
                   const SizedBox(height: 36),
 
-                  _Label('Full name'),
+                  _Label('Full name', color: context.textPri),
                   const SizedBox(height: 8),
                   TextFormField(
                     controller: _nameCtrl,
                     textCapitalization: TextCapitalization.words,
                     textInputAction: TextInputAction.next,
-                    decoration: _inputDeco('Your full name', Icons.person_outline_rounded),
+                    style: GoogleFonts.outfit(fontSize: 14, color: context.textPri),
+                    decoration: _inputDeco(context, 'Your full name', Icons.person_outline_rounded),
                     validator: (v) => v == null || v.trim().length < 2
                         ? 'Enter your name'
                         : null,
                   ),
                   const SizedBox(height: 20),
 
-                  _Label('Email address'),
+                  _Label('Email address', color: context.textPri),
                   const SizedBox(height: 8),
                   TextFormField(
                     controller: _emailCtrl,
                     keyboardType: TextInputType.emailAddress,
                     textInputAction: TextInputAction.next,
-                    decoration: _inputDeco('you@example.com', Icons.email_outlined),
+                    style: GoogleFonts.outfit(fontSize: 14, color: context.textPri),
+                    decoration: _inputDeco(context, 'you@example.com', Icons.email_outlined),
                     validator: (v) => v == null || !v.contains('@')
                         ? 'Enter a valid email'
                         : null,
                   ),
                   const SizedBox(height: 20),
 
-                  _Label('Password'),
+                  _Label('Password', color: context.textPri),
                   const SizedBox(height: 8),
                   TextFormField(
                     controller: _passCtrl,
                     obscureText: _obscure,
                     textInputAction: TextInputAction.done,
                     onFieldSubmitted: (_) => _signup(),
-                    decoration: _inputDeco('Min 8 characters', Icons.lock_outlined,
+                    style: GoogleFonts.outfit(fontSize: 14, color: context.textPri),
+                    decoration: _inputDeco(context, 'Min 8 characters', Icons.lock_outlined,
                         suffix: IconButton(
                           icon: Icon(
                             _obscure
                                 ? Icons.visibility_off_outlined
                                 : Icons.visibility_outlined,
                             size: 20,
-                            color: AppColors.textSecondary,
+                            color: context.textSec,
                           ),
                           onPressed: () =>
                               setState(() => _obscure = !_obscure),
@@ -149,11 +156,11 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                         : null,
                   ),
                   const SizedBox(height: 6),
-                  const Text(
+                  Text(
                       'By signing up, you agree to our Terms & Privacy Policy.',
-                      style: TextStyle(
+                      style: GoogleFonts.outfit(
                           fontSize: 11,
-                          color: AppColors.textLight)),
+                          color: context.textLt)),
                   const SizedBox(height: 28),
 
                   SizedBox(
@@ -174,8 +181,8 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                               height: 20,
                               child: CircularProgressIndicator(
                                   strokeWidth: 2, color: Colors.white))
-                          : const Text('Create Account',
-                              style: TextStyle(
+                          : Text('Create Account',
+                              style: GoogleFonts.outfit(
                                   fontSize: 16,
                                   fontWeight: FontWeight.w700)),
                     ),
@@ -185,17 +192,17 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Text('Already have an account?',
-                          style: TextStyle(
+                      Text('Already have an account?',
+                          style: GoogleFonts.outfit(
                               fontSize: 14,
-                              color: AppColors.textSecondary)),
+                              color: context.textSec)),
                       const SizedBox(width: 4),
                       GestureDetector(
                         onTap: () => context.pushReplacement('/login'),
-                        child: const Text('Log in',
-                            style: TextStyle(
+                        child: Text('Log in',
+                            style: GoogleFonts.outfit(
                                 fontSize: 14,
-                                color: AppColors.primary,
+                                color: isDark ? const Color(0xFF9B8DF7) : AppColors.primary,
                                 fontWeight: FontWeight.w700)),
                       ),
                     ],
@@ -210,22 +217,22 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
     );
   }
 
-  InputDecoration _inputDeco(String hint, IconData icon, {Widget? suffix}) =>
+  InputDecoration _inputDeco(BuildContext context, String hint, IconData icon, {Widget? suffix}) =>
       InputDecoration(
         hintText: hint,
         hintStyle:
-            const TextStyle(color: AppColors.textLight, fontSize: 14),
-        prefixIcon: Icon(icon, size: 20, color: AppColors.textSecondary),
+            GoogleFonts.outfit(color: context.textLt, fontSize: 14),
+        prefixIcon: Icon(icon, size: 20, color: context.textSec),
         suffixIcon: suffix,
         filled: true,
-        fillColor: const Color(0xFFF7F7FA),
+        fillColor: context.cardBg,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFFE8E8EE)),
+          borderSide: BorderSide(color: context.borderCol),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFFE8E8EE)),
+          borderSide: BorderSide(color: context.borderCol),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
@@ -234,12 +241,12 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFFE53E3E)),
+          borderSide: const BorderSide(color: Color(0xFFEF4444)),
         ),
         focusedErrorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide:
-              const BorderSide(color: Color(0xFFE53E3E), width: 1.5),
+              const BorderSide(color: Color(0xFFEF4444), width: 1.5),
         ),
         contentPadding:
             const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
@@ -248,11 +255,12 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
 
 class _Label extends StatelessWidget {
   final String text;
-  const _Label(this.text);
+  final Color color;
+  const _Label(this.text, {required this.color});
   @override
   Widget build(BuildContext context) => Text(text,
-      style: const TextStyle(
+      style: GoogleFonts.outfit(
           fontSize: 13,
           fontWeight: FontWeight.w600,
-          color: AppColors.textPrimary));
+          color: color));
 }

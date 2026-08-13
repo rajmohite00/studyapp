@@ -18,34 +18,40 @@ class SubjectInfoScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final infoAsync = ref.watch(subjectInfoProvider(subject));
+    final isDark = context.isDark;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.bg,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.surfaceBg,
         elevation: 0,
-        title: Text(subject, style: GoogleFonts.outfit(fontSize: 18, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+        surfaceTintColor: Colors.transparent,
+        title: Text(subject, style: GoogleFonts.outfit(fontSize: 18, fontWeight: FontWeight.w800, color: context.textPri)),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.textPrimary),
+          icon: Icon(Icons.arrow_back_rounded, color: context.textPri),
           onPressed: () => Navigator.pop(context),
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.refresh_rounded, color: AppColors.primary),
+            icon: Icon(Icons.refresh_rounded, color: isDark ? const Color(0xFF9B8DF7) : AppColors.primary),
             tooltip: 'Refresh',
             onPressed: () => ref.invalidate(subjectInfoProvider(subject)),
           ),
         ],
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Divider(height: 1, color: context.divColor),
+        ),
       ),
       body: infoAsync.when(
-        loading: () => _buildLoading(subject),
+        loading: () => _buildLoading(context, subject),
         error: (e, _) => _buildError(context, ref, e.toString()),
         data: (info) => _buildContent(context, info),
       ),
     );
   }
 
-  Widget _buildLoading(String subject) => Center(
+  Widget _buildLoading(BuildContext context, String subject) => Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -57,10 +63,10 @@ class SubjectInfoScreen extends ConsumerWidget {
             Text(
               'Generating AI content for\n$subject...',
               textAlign: TextAlign.center,
-              style: GoogleFonts.outfit(fontSize: 16, color: AppColors.textSecondary, fontWeight: FontWeight.w500),
+              style: GoogleFonts.outfit(fontSize: 16, color: context.textSec, fontWeight: FontWeight.w500),
             ),
             const SizedBox(height: 8),
-            Text('Powered by Groq 🤖', style: GoogleFonts.outfit(fontSize: 12, color: AppColors.textLight)),
+            Text('Powered by Groq 🤖', style: GoogleFonts.outfit(fontSize: 12, color: context.textLt)),
           ],
         ),
       );
@@ -71,11 +77,11 @@ class SubjectInfoScreen extends ConsumerWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.wifi_off_rounded, size: 56, color: AppColors.textLight),
+              Icon(Icons.wifi_off_rounded, size: 56, color: context.textLt),
               const SizedBox(height: 16),
-              Text('Failed to load', style: GoogleFonts.outfit(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+              Text('Failed to load', style: GoogleFonts.outfit(fontSize: 18, fontWeight: FontWeight.w700, color: context.textPri)),
               const SizedBox(height: 8),
-              Text(err, textAlign: TextAlign.center, style: GoogleFonts.outfit(fontSize: 13, color: AppColors.textSecondary)),
+              Text(err, textAlign: TextAlign.center, style: GoogleFonts.outfit(fontSize: 13, color: context.textSec)),
               const SizedBox(height: 24),
               ElevatedButton.icon(
                 onPressed: () => ref.invalidate(subjectInfoProvider(subject)),
@@ -118,7 +124,7 @@ class SubjectInfoScreen extends ConsumerWidget {
           const SizedBox(height: 20),
 
           // ── TOPICS ─────────────────────────────────────────────────────
-          const _SectionHeader(icon: Icons.menu_book_rounded, title: 'Key Topics', color: AppColors.primary),
+          _SectionHeader(icon: Icons.menu_book_rounded, title: 'Key Topics', color: context.isDark ? const Color(0xFF9B8DF7) : AppColors.primary),
           const SizedBox(height: 12),
           ...topics.asMap().entries.map((e) => FadeSlideIn(
                 delay: Duration(milliseconds: 60 * e.key),
@@ -151,11 +157,11 @@ class _SectionHeader extends StatelessWidget {
         children: [
           Container(
             padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(color: color.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(10)),
+            decoration: BoxDecoration(color: color.withValues(alpha: context.isDark ? 0.2 : 0.1), borderRadius: BorderRadius.circular(10)),
             child: Icon(icon, color: color, size: 18),
           ),
           const SizedBox(width: 10),
-          Text(title, style: GoogleFonts.outfit(fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+          Text(title, style: GoogleFonts.outfit(fontSize: 16, fontWeight: FontWeight.w800, color: context.textPri)),
         ],
       );
 }
@@ -170,16 +176,18 @@ class _TopicCard extends StatelessWidget {
     final weightColor = weightage == 'High'
         ? const Color(0xFF059669)
         : weightage == 'Low'
-            ? AppColors.textSecondary
+            ? context.textSec
             : const Color(0xFFF59E0B);
+    final isDark = context.isDark;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.cardBg,
         borderRadius: BorderRadius.circular(14),
-        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 12)],
+        border: isDark ? Border.all(color: context.borderCol) : null,
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.04), blurRadius: 12)],
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -197,18 +205,18 @@ class _TopicCard extends StatelessWidget {
                 Row(
                   children: [
                     Expanded(
-                      child: Text(topic['name'] ?? '', style: GoogleFonts.outfit(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+                      child: Text(topic['name'] ?? '', style: GoogleFonts.outfit(fontSize: 14, fontWeight: FontWeight.w700, color: context.textPri)),
                     ),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                      decoration: BoxDecoration(color: weightColor.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(8)),
+                      decoration: BoxDecoration(color: weightColor.withValues(alpha: isDark ? 0.2 : 0.1), borderRadius: BorderRadius.circular(8)),
                       child: Text(weightage, style: GoogleFonts.outfit(fontSize: 10, fontWeight: FontWeight.w700, color: weightColor)),
                     ),
                   ],
                 ),
                 if (topic['description'] != null) ...[
                   const SizedBox(height: 4),
-                  Text(topic['description'], style: GoogleFonts.outfit(fontSize: 12, color: AppColors.textSecondary, height: 1.4)),
+                  Text(topic['description'], style: GoogleFonts.outfit(fontSize: 12, color: context.textSec, height: 1.4)),
                 ],
               ],
             ),
@@ -232,15 +240,16 @@ class _PYQCard extends StatelessWidget {
         : difficulty == 'Hard'
             ? const Color(0xFFDC2626)
             : const Color(0xFFF59E0B);
+    final isDark = context.isDark;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.cardBg,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFF7C3AED).withValues(alpha: 0.15)),
-        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 12)],
+        border: Border.all(color: const Color(0xFF7C3AED).withValues(alpha: isDark ? 0.35 : 0.15)),
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.04), blurRadius: 12)],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -250,31 +259,33 @@ class _PYQCard extends StatelessWidget {
               Container(
                 width: 26, height: 26,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF7C3AED).withValues(alpha: 0.1),
+                  color: const Color(0xFF7C3AED).withValues(alpha: isDark ? 0.22 : 0.1),
                   shape: BoxShape.circle,
                 ),
-                child: Center(child: Text('$index', style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.w800, color: const Color(0xFF7C3AED)))),
+                child: Center(child: Text('$index', style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.w800, color: isDark ? const Color(0xFFA78BFA) : const Color(0xFF7C3AED)))),
               ),
               const SizedBox(width: 8),
-              Text('${pyq['year'] ?? ''}', style: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
+              Text('${pyq['year'] ?? ''}', style: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeight.w700, color: context.textSec)),
               const Spacer(),
               // Marks badge
               if (pyq['marks'] != null)
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                  decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.08), borderRadius: BorderRadius.circular(6)),
-                  child: Text('${pyq['marks']} marks', style: GoogleFonts.outfit(fontSize: 10, fontWeight: FontWeight.w600, color: AppColors.primary)),
+                  decoration: BoxDecoration(
+                    color: AppColors.primary.withValues(alpha: isDark ? 0.2 : 0.08),
+                    borderRadius: BorderRadius.circular(6)),
+                  child: Text('${pyq['marks']} marks', style: GoogleFonts.outfit(fontSize: 10, fontWeight: FontWeight.w600, color: isDark ? const Color(0xFF9B8DF7) : AppColors.primary)),
                 ),
               const SizedBox(width: 6),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                decoration: BoxDecoration(color: diffColor.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(6)),
+                decoration: BoxDecoration(color: diffColor.withValues(alpha: isDark ? 0.2 : 0.1), borderRadius: BorderRadius.circular(6)),
                 child: Text(difficulty, style: GoogleFonts.outfit(fontSize: 10, fontWeight: FontWeight.w700, color: diffColor)),
               ),
             ],
           ),
           const SizedBox(height: 12),
-          Text(pyq['question'] ?? '', style: GoogleFonts.outfit(fontSize: 13, color: AppColors.textPrimary, height: 1.5)),
+          Text(pyq['question'] ?? '', style: GoogleFonts.outfit(fontSize: 13, color: context.textPri, height: 1.5)),
         ],
       ),
     );

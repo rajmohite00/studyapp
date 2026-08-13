@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../app_theme.dart';
 
 class WelcomeScreen extends StatelessWidget {
@@ -7,8 +8,10 @@ class WelcomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = context.isDark;
+
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: context.bg,
       body: SafeArea(
         child: Column(
           children: [
@@ -26,11 +29,11 @@ class WelcomeScreen extends StatelessWidget {
                       color: Colors.white, size: 20),
                 ),
                 const SizedBox(width: 10),
-                const Text('StudyCoach',
-                    style: TextStyle(
+                Text('StudyCoach',
+                    style: GoogleFonts.outfit(
                         fontSize: 18,
                         fontWeight: FontWeight.w800,
-                        color: AppColors.textPrimary)),
+                        color: context.textPri)),
               ]),
             ),
 
@@ -47,23 +50,23 @@ class WelcomeScreen extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 12, vertical: 6),
                       decoration: BoxDecoration(
-                        color: AppColors.primary.withValues(alpha: 0.08),
+                        color: AppColors.primary.withValues(alpha: isDark ? 0.22 : 0.08),
                         borderRadius: BorderRadius.circular(20),
                         border: Border.all(
                             color: AppColors.primary
-                                .withValues(alpha: 0.2)),
+                                .withValues(alpha: isDark ? 0.4 : 0.2)),
                       ),
-                      child: const Row(
+                      child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Icon(Icons.auto_awesome_rounded,
-                              size: 12, color: AppColors.primary),
-                          SizedBox(width: 6),
+                              size: 12, color: isDark ? const Color(0xFF9B8DF7) : AppColors.primary),
+                          const SizedBox(width: 6),
                           Text('AI-POWERED LEARNING',
-                              style: TextStyle(
+                              style: GoogleFonts.outfit(
                                   fontSize: 10,
                                   fontWeight: FontWeight.w700,
-                                  color: AppColors.primary,
+                                  color: isDark ? const Color(0xFF9B8DF7) : AppColors.primary,
                                   letterSpacing: 0.8)),
                         ],
                       ),
@@ -71,36 +74,36 @@ class WelcomeScreen extends StatelessWidget {
                     const SizedBox(height: 24),
 
                     // Headline
-                    const Text('Study\nSmarter.',
-                        style: TextStyle(
+                    Text('Study\nSmarter.',
+                        style: GoogleFonts.outfit(
                             fontSize: 52,
                             fontWeight: FontWeight.w900,
-                            color: AppColors.textPrimary,
+                            color: context.textPri,
                             height: 1.05,
                             letterSpacing: -1.5)),
                     const SizedBox(height: 18),
 
                     // Subtitle
-                    const Text(
+                    Text(
                         'Your personal AI study coach with smart exam planning, practice tests, and AI tutoring.',
-                        style: TextStyle(
+                        style: GoogleFonts.outfit(
                             fontSize: 15,
-                            color: AppColors.textSecondary,
+                            color: context.textSec,
                             height: 1.6)),
                     const SizedBox(height: 32),
 
-                    // Feature pills — only current features
+                    // Feature pills
                     Wrap(
                       spacing: 8,
                       runSpacing: 8,
-                      children: const [
+                      children: [
                         _Pill(Icons.auto_awesome_rounded, 'AI Tutor',
-                            AppColors.primary),
-                        _Pill(Icons.calendar_today_rounded,
+                            isDark ? const Color(0xFF9B8DF7) : AppColors.primary),
+                        const _Pill(Icons.calendar_today_rounded,
                             'Exam Planner', Color(0xFF059669)),
-                        _Pill(Icons.quiz_rounded, 'Practice Tests',
+                        const _Pill(Icons.quiz_rounded, 'Practice Tests',
                             Color(0xFFD97706)),
-                        _Pill(Icons.smart_toy_rounded, 'AI Chat',
+                        const _Pill(Icons.smart_toy_rounded, 'AI Chat',
                             Color(0xFF0284C7)),
                       ],
                     ),
@@ -125,8 +128,8 @@ class WelcomeScreen extends StatelessWidget {
                           borderRadius: BorderRadius.circular(14)),
                       elevation: 0,
                     ),
-                    child: const Text('Get Started',
-                        style: TextStyle(
+                    child: Text('Get Started',
+                        style: GoogleFonts.outfit(
                             fontSize: 16,
                             fontWeight: FontWeight.w700)),
                   ),
@@ -135,17 +138,17 @@ class WelcomeScreen extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Text('Already have an account?',
-                        style: TextStyle(
+                    Text('Already have an account?',
+                        style: GoogleFonts.outfit(
                             fontSize: 14,
-                            color: AppColors.textSecondary)),
+                            color: context.textSec)),
                     const SizedBox(width: 4),
                     GestureDetector(
                       onTap: () => context.push('/login'),
-                      child: const Text('Log in',
-                          style: TextStyle(
+                      child: Text('Log in',
+                          style: GoogleFonts.outfit(
                               fontSize: 14,
-                              color: AppColors.primary,
+                              color: isDark ? const Color(0xFF9B8DF7) : AppColors.primary,
                               fontWeight: FontWeight.w700)),
                     ),
                   ],
@@ -170,10 +173,10 @@ class _Pill extends StatelessWidget {
         padding:
             const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
         decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.08),
+          color: color.withValues(alpha: context.isDark ? 0.18 : 0.08),
           borderRadius: BorderRadius.circular(20),
           border:
-              Border.all(color: color.withValues(alpha: 0.2)),
+              Border.all(color: color.withValues(alpha: context.isDark ? 0.35 : 0.2)),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -181,7 +184,7 @@ class _Pill extends StatelessWidget {
             Icon(icon, size: 13, color: color),
             const SizedBox(width: 5),
             Text(label,
-                style: TextStyle(
+                style: GoogleFonts.outfit(
                     fontSize: 12,
                     color: color,
                     fontWeight: FontWeight.w600)),

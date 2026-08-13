@@ -19,7 +19,6 @@ class TestSetupScreen extends ConsumerStatefulWidget {
 }
 
 class _TestSetupState extends ConsumerState<TestSetupScreen> {
-  // ── All state fields properly declared ───────────────────────────────────
   String _subject    = '';
   String _testType   = 'full_subject';  // full_subject | topic_wise
   String _difficulty = 'medium';        // easy | medium | hard | mixed
@@ -27,11 +26,9 @@ class _TestSetupState extends ConsumerState<TestSetupScreen> {
   int    _timer      = 0;
   bool   _generating = false;
 
-  // Subject
   final _customSubjectCtrl = TextEditingController();
   bool  _showCustomSubject = false;
 
-  // Chapter/topic input (shown only when Chapter Test is selected)
   final _topicCtrl = TextEditingController();
   final List<String> _topics = [];
 
@@ -53,7 +50,6 @@ class _TestSetupState extends ConsumerState<TestSetupScreen> {
     super.dispose();
   }
 
-  // ── Resolve subject — never empty ────────────────────────────────────────
   String get _resolvedSubject {
     final custom = _customSubjectCtrl.text.trim();
     if (custom.isNotEmpty) return custom;
@@ -144,17 +140,17 @@ class _TestSetupState extends ConsumerState<TestSetupScreen> {
       ..._kDefaultSubjects.where((s) => !profileSubjects.contains(s)),
     ];
 
-    final isDark  = Theme.of(context).brightness == Brightness.dark;
-    final bg      = Theme.of(context).scaffoldBackgroundColor;
-    final card    = isDark ? AppColors.darkCard   : Colors.white;
-    final titleC  = isDark ? const Color(0xFFE8E6F8) : AppColors.textPrimary;
-    final subC    = isDark ? const Color(0xFF9B99B0) : AppColors.textSecondary;
-    final borderC = isDark ? const Color(0xFF3A3850) : const Color(0xFFE8E6F0);
+    final isDark  = context.isDark;
+    final bg      = context.bg;
+    final card    = context.cardBg;
+    final titleC  = context.textPri;
+    final subC    = context.textSec;
+    final borderC = context.borderCol;
 
     return Scaffold(
       backgroundColor: bg,
       appBar: AppBar(
-        backgroundColor: isDark ? AppColors.darkSurface : Colors.white,
+        backgroundColor: context.surfaceBg,
         elevation: 0, surfaceTintColor: Colors.transparent,
         centerTitle: true,
         leading: IconButton(
@@ -165,8 +161,7 @@ class _TestSetupState extends ConsumerState<TestSetupScreen> {
             fontSize: 18, fontWeight: FontWeight.w700, color: titleC)),
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(1),
-          child: Divider(height: 1,
-              color: isDark ? const Color(0xFF2E2C42) : const Color(0xFFF0F0F5))),
+          child: Divider(height: 1, color: context.divColor)),
       ),
       body: Column(children: [
         Expanded(child: SingleChildScrollView(
@@ -317,13 +312,13 @@ class _TestSetupState extends ConsumerState<TestSetupScreen> {
                                 label: Text(t,
                                     style: GoogleFonts.outfit(
                                         fontSize: 12,
-                                        color: AppColors.primary,
+                                        color: isDark ? const Color(0xFF9B8DF7) : AppColors.primary,
                                         fontWeight: FontWeight.w600)),
                                 backgroundColor:
-                                    AppColors.primary.withValues(alpha: 0.08),
-                                deleteIconColor: AppColors.primary,
+                                    AppColors.primary.withValues(alpha: isDark ? 0.2 : 0.08),
+                                deleteIconColor: isDark ? const Color(0xFF9B8DF7) : AppColors.primary,
                                 side: BorderSide(
-                                    color: AppColors.primary.withValues(alpha: 0.25)),
+                                    color: AppColors.primary.withValues(alpha: isDark ? 0.35 : 0.25)),
                                 shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(20)),
                                 onDeleted: () =>
@@ -392,7 +387,7 @@ class _TestSetupState extends ConsumerState<TestSetupScreen> {
                       border: Border.all(
                           color: sel ? AppColors.primary : borderC),
                       boxShadow: sel ? [BoxShadow(
-                          color: AppColors.primary.withValues(alpha: 0.20),
+                          color: AppColors.primary.withValues(alpha: isDark ? 0.35 : 0.20),
                           blurRadius: 8, offset: const Offset(0, 3))] : [],
                     ),
                     child: Column(children: [
@@ -442,7 +437,7 @@ class _TestSetupState extends ConsumerState<TestSetupScreen> {
 
         // ── START BUTTON ──────────────────────────────────────
         Container(
-          color: isDark ? AppColors.darkSurface : Colors.white,
+          color: context.surfaceBg,
           padding: EdgeInsets.fromLTRB(
               20, 12, 20, MediaQuery.of(context).padding.bottom + 12),
           child: GestureDetector(
@@ -452,10 +447,10 @@ class _TestSetupState extends ConsumerState<TestSetupScreen> {
               width: double.infinity, height: 54,
               decoration: BoxDecoration(
                 gradient: _generating ? null : AppColors.heroGradient,
-                color: _generating ? AppColors.divider : null,
+                color: _generating ? (isDark ? context.cardBg : AppColors.divider) : null,
                 borderRadius: BorderRadius.circular(16),
                 boxShadow: _generating ? [] : [BoxShadow(
-                    color: AppColors.primary.withValues(alpha: 0.28),
+                    color: AppColors.primary.withValues(alpha: isDark ? 0.35 : 0.28),
                     blurRadius: 14, offset: const Offset(0, 5))],
               ),
               child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -469,7 +464,7 @@ class _TestSetupState extends ConsumerState<TestSetupScreen> {
                 Text(_generating ? 'Generating questions…' : 'Start Test',
                     style: GoogleFonts.outfit(
                         fontSize: 16, fontWeight: FontWeight.w700,
-                        color: _generating ? AppColors.textSecondary : Colors.white)),
+                        color: _generating ? subC : Colors.white)),
               ]),
             ),
           ),
@@ -496,15 +491,15 @@ class _ProfileBadge extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
     decoration: BoxDecoration(
-      color: AppColors.primary.withValues(alpha: 0.08),
+      color: AppColors.primary.withValues(alpha: context.isDark ? 0.2 : 0.08),
       borderRadius: BorderRadius.circular(20),
     ),
     child: Row(mainAxisSize: MainAxisSize.min, children: [
-      const Icon(Icons.star_rounded, size: 12, color: AppColors.primary),
+      Icon(Icons.star_rounded, size: 12, color: context.isDark ? const Color(0xFF9B8DF7) : AppColors.primary),
       const SizedBox(width: 4),
       Text('Your subjects shown first',
           style: GoogleFonts.outfit(
-              fontSize: 11, color: AppColors.primary, fontWeight: FontWeight.w600)),
+              fontSize: 11, color: context.isDark ? const Color(0xFF9B8DF7) : AppColors.primary, fontWeight: FontWeight.w600)),
     ]),
   );
 }
@@ -535,7 +530,7 @@ class _Chip extends StatelessWidget {
           borderRadius: BorderRadius.circular(24),
           border: Border.all(color: selected ? selColor : borderColor),
           boxShadow: selected ? [BoxShadow(
-              color: selColor.withValues(alpha: 0.20),
+              color: selColor.withValues(alpha: context.isDark ? 0.35 : 0.20),
               blurRadius: 6, offset: const Offset(0, 2))] : [],
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -543,7 +538,7 @@ class _Chip extends StatelessWidget {
           Text(label, style: GoogleFonts.outfit(
               fontSize: 13, fontWeight: FontWeight.w600,
               color: selected ? Colors.white
-                  : (prefix != null ? AppColors.primary : AppColors.textPrimary))),
+                  : (prefix != null ? (context.isDark ? const Color(0xFF9B8DF7) : AppColors.primary) : context.textPri))),
         ]),
       ),
     );
@@ -562,36 +557,39 @@ class _TypeCard extends StatelessWidget {
     required this.subC, required this.borderC, required this.onTap,
   });
   @override
-  Widget build(BuildContext context) => GestureDetector(
-    onTap: onTap,
-    child: AnimatedContainer(
-      duration: const Duration(milliseconds: 150),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: selected ? AppColors.primaryLight : card,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-            color: selected ? AppColors.primary : borderC,
-            width: selected ? 1.5 : 1),
-        boxShadow: [BoxShadow(
-            color: selected
-                ? AppColors.primary.withValues(alpha: 0.10)
-                : Colors.black.withValues(alpha: 0.03),
-            blurRadius: 8, offset: const Offset(0, 2))],
+  Widget build(BuildContext context) {
+    final isDark = context.isDark;
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 150),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: selected ? (isDark ? AppColors.primary.withValues(alpha: 0.22) : AppColors.primaryLight) : card,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+              color: selected ? AppColors.primary : borderC,
+              width: selected ? 1.5 : 1),
+          boxShadow: [BoxShadow(
+              color: selected
+                  ? AppColors.primary.withValues(alpha: isDark ? 0.25 : 0.10)
+                  : Colors.black.withValues(alpha: isDark ? 0.3 : 0.03),
+              blurRadius: 8, offset: const Offset(0, 2))],
+        ),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Icon(icon, size: 22, color: selected ? (isDark ? const Color(0xFF9B8DF7) : AppColors.primary) : subC),
+          const SizedBox(height: 10),
+          Text(title, style: GoogleFonts.outfit(
+              fontSize: 14, fontWeight: FontWeight.w700,
+              color: selected ? (isDark ? const Color(0xFF9B8DF7) : AppColors.primary) : titleC)),
+          const SizedBox(height: 2),
+          Text(subtitle, style: GoogleFonts.outfit(
+              fontSize: 11, color: subC),
+              maxLines: 2, overflow: TextOverflow.ellipsis),
+        ]),
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Icon(icon, size: 22, color: selected ? AppColors.primary : subC),
-        const SizedBox(height: 10),
-        Text(title, style: GoogleFonts.outfit(
-            fontSize: 14, fontWeight: FontWeight.w700,
-            color: selected ? AppColors.primary : titleC)),
-        const SizedBox(height: 2),
-        Text(subtitle, style: GoogleFonts.outfit(
-            fontSize: 11, color: subC),
-            maxLines: 2, overflow: TextOverflow.ellipsis),
-      ]),
-    ),
-  );
+    );
+  }
 }
 
 class _TextInputRow extends StatelessWidget {
@@ -651,7 +649,7 @@ class _ConfirmedChip extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
     decoration: BoxDecoration(
-      color: AppColors.accentGreen.withValues(alpha: 0.10),
+      color: AppColors.accentGreen.withValues(alpha: context.isDark ? 0.2 : 0.10),
       borderRadius: BorderRadius.circular(20),
       border: Border.all(color: AppColors.accentGreen.withValues(alpha: 0.35)),
     ),

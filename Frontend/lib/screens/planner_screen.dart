@@ -17,8 +17,9 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
   @override
   Widget build(BuildContext context) {
     final planAsync = ref.watch(examPlanNotifierProvider);
+
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.bg,
       appBar: _buildAppBar(context),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => context.push('/exam-planner/setup'),
@@ -37,22 +38,24 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
     );
   }
 
-  AppBar _buildAppBar(BuildContext context) => AppBar(
-    backgroundColor: Colors.white,
-    elevation: 0,
-    surfaceTintColor: Colors.transparent,
-    centerTitle: true,
-    title: Text('Planner', style: GoogleFonts.outfit(
-        fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
-    actions: [
-      IconButton(
-        icon: const Icon(Icons.tune_rounded, color: AppColors.textSecondary),
-        onPressed: () => context.push('/exam-planner'),
-      ),
-    ],
-    bottom: const PreferredSize(preferredSize: Size.fromHeight(1),
-        child: Divider(height: 1, color: Color(0xFFF0F0F5))),
-  );
+  AppBar _buildAppBar(BuildContext context) {
+    return AppBar(
+      backgroundColor: context.surfaceBg,
+      elevation: 0,
+      surfaceTintColor: Colors.transparent,
+      centerTitle: true,
+      title: Text('Planner', style: GoogleFonts.outfit(
+          fontSize: 18, fontWeight: FontWeight.w700, color: context.textPri)),
+      actions: [
+        IconButton(
+          icon: Icon(Icons.tune_rounded, color: context.textSec),
+          onPressed: () => context.push('/exam-planner'),
+        ),
+      ],
+      bottom: PreferredSize(preferredSize: const Size.fromHeight(1),
+          child: Divider(height: 1, color: context.divColor)),
+    );
+  }
 
   Widget _buildShimmer() => Padding(
     padding: const EdgeInsets.all(16),
@@ -70,16 +73,17 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
     child: Column(mainAxisSize: MainAxisSize.min, children: [
       Container(
         width: 80, height: 80,
-        decoration: BoxDecoration(color: AppColors.primaryLight,
+        decoration: BoxDecoration(
+            color: context.isDark ? AppColors.primary.withValues(alpha: 0.22) : AppColors.primaryLight,
             borderRadius: BorderRadius.circular(22)),
         child: const Icon(Icons.event_note_rounded, color: AppColors.primary, size: 38),
       ),
       const SizedBox(height: 20),
       Text('No Exam Plan Yet', style: GoogleFonts.outfit(fontSize: 18,
-          fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+          fontWeight: FontWeight.w700, color: context.textPri)),
       const SizedBox(height: 6),
       Text('Build an AI-powered plan to get started',
-          style: GoogleFonts.outfit(fontSize: 14, color: AppColors.textSecondary),
+          style: GoogleFonts.outfit(fontSize: 14, color: context.textSec),
           textAlign: TextAlign.center),
       const SizedBox(height: 24),
       GestureDetector(
@@ -110,6 +114,7 @@ class _PlannerBodyState extends ConsumerState<_PlannerBody> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = context.isDark;
     final tasks = _getTasksForDay(_selectedDay);
 
     return SingleChildScrollView(
@@ -117,17 +122,25 @@ class _PlannerBodyState extends ConsumerState<_PlannerBody> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         // ── Month Calendar ───────────────────────────────
         Container(
-          decoration: BoxDecoration(color: Colors.white,
-              borderRadius: BorderRadius.circular(20),
-              boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.05),
-                  blurRadius: 12, offset: const Offset(0, 4))]),
+          decoration: BoxDecoration(
+            color: context.cardBg,
+            borderRadius: BorderRadius.circular(20),
+            border: isDark ? Border.all(color: context.borderCol) : null,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.05),
+                blurRadius: 12,
+                offset: const Offset(0, 4),
+              )
+            ],
+          ),
           child: Column(children: [
             // Month header
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 18, 20, 10),
               child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                 Text(_monthLabel(_focusedMonth), style: GoogleFonts.outfit(
-                    fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+                    fontSize: 16, fontWeight: FontWeight.w700, color: context.textPri)),
                 Row(children: [
                   _CalNavBtn(icon: Icons.chevron_left_rounded, onTap: () {
                     setState(() => _focusedMonth =
@@ -147,7 +160,7 @@ class _PlannerBodyState extends ConsumerState<_PlannerBody> {
               child: Row(
                 children: ['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((d) => Expanded(
                   child: Center(child: Text(d, style: GoogleFonts.outfit(fontSize: 12,
-                      fontWeight: FontWeight.w600, color: AppColors.textSecondary))),
+                      fontWeight: FontWeight.w600, color: context.textSec))),
                 )).toList(),
               ),
             ),
@@ -164,9 +177,9 @@ class _PlannerBodyState extends ConsumerState<_PlannerBody> {
         Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
           Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(_dayLabel(_selectedDay), style: GoogleFonts.outfit(fontSize: 16,
-                fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+                fontWeight: FontWeight.w700, color: context.textPri)),
             Text('${tasks.length} task${tasks.length != 1 ? 's' : ''}',
-                style: GoogleFonts.outfit(fontSize: 12, color: AppColors.textSecondary)),
+                style: GoogleFonts.outfit(fontSize: 12, color: context.textSec)),
           ]),
         ]),
         const SizedBox(height: 14),
@@ -176,7 +189,7 @@ class _PlannerBodyState extends ConsumerState<_PlannerBody> {
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 32),
               child: Text('No tasks for this day',
-                  style: GoogleFonts.outfit(color: AppColors.textSecondary, fontSize: 14)),
+                  style: GoogleFonts.outfit(color: context.textSec, fontSize: 14)),
             ),
           )
         else
@@ -186,6 +199,7 @@ class _PlannerBodyState extends ConsumerState<_PlannerBody> {
   }
 
   List<Widget> _buildCalendarRows() {
+    final isDark = context.isDark;
     final firstDay = DateTime(_focusedMonth.year, _focusedMonth.month, 1);
     final startWd = firstDay.weekday % 7;
     final daysInMonth = DateTime(_focusedMonth.year, _focusedMonth.month + 1, 0).day;
@@ -215,12 +229,18 @@ class _PlannerBodyState extends ConsumerState<_PlannerBody> {
                 Text('$day', style: GoogleFonts.outfit(
                   fontSize: 13,
                   fontWeight: isSel || isToday ? FontWeight.w700 : FontWeight.w400,
-                  color: isSel ? Colors.white : isToday ? AppColors.primary : AppColors.textPrimary,
+                  color: isSel
+                      ? Colors.white
+                      : isToday
+                          ? (isDark ? const Color(0xFF9B8DF7) : AppColors.primary)
+                          : context.textPri,
                 )),
                 if (!isSel && (isToday || hasTask))
                   Container(width: 4, height: 4,
                     decoration: BoxDecoration(
-                        color: isToday ? AppColors.primary : AppColors.accentGreen,
+                        color: isToday
+                            ? (isDark ? const Color(0xFF9B8DF7) : AppColors.primary)
+                            : AppColors.accentGreen,
                         shape: BoxShape.circle)),
               ])),
             ),
@@ -263,16 +283,23 @@ class _TaskCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final isDark = context.isDark;
     final live = ref.watch(examPlanNotifierProvider).valueOrNull;
     final t = (live != null && index < live.generatedPlan.length) ? live.generatedPlan[index] : task;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.cardBg,
         borderRadius: BorderRadius.circular(16),
-        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 8, offset: const Offset(0, 2))],
+        border: isDark ? Border.all(color: context.borderCol) : null,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.04),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          )
+        ],
       ),
       child: InkWell(
         onTap: () => ref.read(examPlanNotifierProvider.notifier)
@@ -288,7 +315,7 @@ class _TaskCard extends ConsumerWidget {
                 color: t.isCompleted ? AppColors.accentGreen : Colors.transparent,
                 borderRadius: BorderRadius.circular(7),
                 border: Border.all(
-                    color: t.isCompleted ? AppColors.accentGreen : const Color(0xFFD0D0DC),
+                    color: t.isCompleted ? AppColors.accentGreen : (isDark ? context.borderCol : const Color(0xFFD0D0DC)),
                     width: 1.5),
               ),
               child: t.isCompleted
@@ -298,23 +325,24 @@ class _TaskCard extends ConsumerWidget {
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(t.topic, style: GoogleFonts.outfit(
                 fontSize: 14, fontWeight: FontWeight.w600,
-                color: t.isCompleted ? AppColors.textLight : AppColors.textPrimary,
+                color: t.isCompleted ? context.textLt : context.textPri,
                 decoration: t.isCompleted ? TextDecoration.lineThrough : null,
               )),
               const SizedBox(height: 3),
               Text('${t.subject}  ·  ${t.durationMinutes} min',
-                  style: GoogleFonts.outfit(fontSize: 11, color: AppColors.textSecondary)),
+                  style: GoogleFonts.outfit(fontSize: 11, color: context.textSec)),
             ])),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(
                 color: t.isCompleted
-                    ? AppColors.accentGreen.withValues(alpha: 0.10) : AppColors.primaryLight,
+                    ? AppColors.accentGreen.withValues(alpha: isDark ? 0.2 : 0.10)
+                    : (isDark ? AppColors.primary.withValues(alpha: 0.22) : AppColors.primaryLight),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Text('${t.durationMinutes}m', style: GoogleFonts.outfit(
                 fontSize: 11, fontWeight: FontWeight.w700,
-                color: t.isCompleted ? AppColors.accentGreen : AppColors.primary,
+                color: t.isCompleted ? AppColors.accentGreen : (isDark ? const Color(0xFF9B8DF7) : AppColors.primary),
               )),
             ),
           ]),
@@ -333,9 +361,10 @@ class _CalNavBtn extends StatelessWidget {
     onTap: onTap,
     child: Container(
       width: 30, height: 30,
-      decoration: BoxDecoration(color: AppColors.surface,
+      decoration: BoxDecoration(
+          color: context.surfaceBg,
           borderRadius: BorderRadius.circular(9)),
-      child: Icon(icon, size: 20, color: AppColors.textSecondary),
+      child: Icon(icon, size: 20, color: context.textSec),
     ),
   );
 }

@@ -76,18 +76,19 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
   Widget build(BuildContext context) {
     final state = ref.watch(aiCoachProvider);
     final voiceState = ref.watch(voiceAgentProvider);
+    final isDark = context.isDark;
     ref.listen(aiCoachProvider, (_, __) => _scrollToBottom());
 
     return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      backgroundColor: context.bg,
       // ── App Bar ────────────────────────────────────────────────────────────
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.surfaceBg,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(1),
-          child: Container(height: 1, color: AppColors.divider),
+          child: Container(height: 1, color: context.divColor),
         ),
         titleSpacing: 0,
         title: Padding(
@@ -105,7 +106,7 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
-                      color: (state.isLoading ? AppColors.accentGreen : AppColors.primary).withOpacity(0.3),
+                      color: (state.isLoading ? AppColors.accentGreen : AppColors.primary).withValues(alpha: isDark ? 0.4 : 0.3),
                       blurRadius: 10,
                       offset: const Offset(0, 3),
                     ),
@@ -123,7 +124,7 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
                     style: GoogleFonts.outfit(
                       fontWeight: FontWeight.w800,
                       fontSize: 16,
-                      color: AppColors.textPrimary,
+                      color: context.textPri,
                     ),
                   ),
                   AnimatedSwitcher(
@@ -172,15 +173,15 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
               margin: const EdgeInsets.only(right: 6),
               padding: const EdgeInsets.all(9),
               decoration: BoxDecoration(
-                color: Theme.of(context).cardTheme.color,
+                color: context.cardBg,
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(
-                  color: state.isUploading ? AppColors.accentOrange.withOpacity(0.5) : AppColors.divider,
+                  color: state.isUploading ? AppColors.accentOrange.withValues(alpha: 0.5) : context.divColor,
                 ),
               ),
               child: state.isUploading
                   ? const SizedBox(width: 15, height: 15, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.accentOrange))
-                  : const Icon(Icons.upload_file_rounded, size: 17, color: AppColors.textSecondary),
+                  : Icon(Icons.upload_file_rounded, size: 17, color: context.textSec),
             ),
           ),
           PressButton(
@@ -190,14 +191,14 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
               margin: const EdgeInsets.only(right: 14),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
               decoration: BoxDecoration(
-                color: Theme.of(context).cardTheme.color,
+                color: context.cardBg,
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: AppColors.divider),
+                border: Border.all(color: context.divColor),
               ),
               child: Row(children: [
-                const Icon(Icons.refresh_rounded, size: 15, color: AppColors.textSecondary),
+                Icon(Icons.refresh_rounded, size: 15, color: context.textSec),
                 const SizedBox(width: 4),
-                Text('Clear', style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
+                Text('Clear', style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.w600, color: context.textSec)),
               ]),
             ),
           ),
@@ -229,7 +230,7 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
           if (state.error != null)
             AnimatedContainer(
               duration: const Duration(milliseconds: 200),
-              color: const Color(0xFFFFF4F0),
+              color: isDark ? const Color(0xFF331616) : const Color(0xFFFFF4F0),
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               child: Row(
                 children: [
@@ -252,14 +253,15 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
               bottom: MediaQuery.of(context).padding.bottom + 12,
             ),
             decoration: BoxDecoration(
-              color: Theme.of(context).cardTheme.color,
+              color: context.surfaceBg,
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.1),
+                  color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.1),
                   blurRadius: 16,
                   offset: const Offset(0, -4),
                 ),
               ],
+              border: isDark ? Border(top: BorderSide(color: context.divColor, width: 0.5)) : null,
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.end,
@@ -269,10 +271,10 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
                   child: Container(
                     constraints: const BoxConstraints(maxHeight: 120),
                     decoration: BoxDecoration(
-                      color: Theme.of(context).scaffoldBackgroundColor,
+                      color: context.bg,
                       borderRadius: BorderRadius.circular(22),
                       border: Border.all(
-                        color: _hasText ? AppColors.primary.withOpacity(0.4) : AppColors.divider.withOpacity(0.5),
+                        color: _hasText ? AppColors.primary.withValues(alpha: 0.4) : context.divColor,
                         width: _hasText ? 1.5 : 1,
                       ),
                     ),
@@ -281,18 +283,17 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
                       maxLines: null,
                       keyboardType: TextInputType.multiline,
                       textCapitalization: TextCapitalization.sentences,
-                      style: GoogleFonts.outfit(fontSize: 14, color: AppColors.textPrimary, fontWeight: FontWeight.w500),
+                      style: GoogleFonts.outfit(fontSize: 14, color: context.textPri, fontWeight: FontWeight.w500),
                       decoration: InputDecoration(
                         hintText: voiceState.isListening ? 'Listening...' : 'Ask your AI coach...',
-                        hintStyle: GoogleFonts.outfit(color: voiceState.isListening ? AppColors.primary : AppColors.textLight, fontSize: 14, fontStyle: voiceState.isListening ? FontStyle.italic : null),
+                        hintStyle: GoogleFonts.outfit(
+                          color: voiceState.isListening ? AppColors.primary : context.textLt,
+                          fontSize: 14,
+                          fontStyle: voiceState.isListening ? FontStyle.italic : null,
+                        ),
                         border: InputBorder.none,
                         contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
                       ),
-                      onChanged: (text) {
-                        if (voiceState.isListening) {
-                           // Disable text entry while listening to avoid conflict
-                        }
-                      },
                       onSubmitted: (_) => _send(),
                     ),
                   ),
@@ -317,16 +318,16 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
                     width: 48, height: 48,
                     decoration: BoxDecoration(
                       gradient: voiceState.isListening ? AppColors.heroGradient : null,
-                      color: voiceState.isListening ? null : Theme.of(context).scaffoldBackgroundColor,
+                      color: voiceState.isListening ? null : context.bg,
                       shape: BoxShape.circle,
-                      border: voiceState.isListening ? null : Border.all(color: AppColors.divider.withOpacity(0.5)),
+                      border: voiceState.isListening ? null : Border.all(color: context.divColor),
                       boxShadow: voiceState.isListening
-                          ? [BoxShadow(color: AppColors.primary.withOpacity(0.4), blurRadius: 12, offset: const Offset(0, 4))]
+                          ? [BoxShadow(color: AppColors.primary.withValues(alpha: 0.4), blurRadius: 12, offset: const Offset(0, 4))]
                           : [],
                     ),
                     child: Icon(
                       voiceState.isListening ? Icons.stop_rounded : Icons.mic_rounded,
-                      color: voiceState.isListening ? Colors.white : AppColors.textSecondary,
+                      color: voiceState.isListening ? Colors.white : context.textSec,
                       size: 22,
                     ),
                   ),
@@ -342,15 +343,15 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
                     width: 48, height: 48,
                     decoration: BoxDecoration(
                       gradient: (_hasText && !state.isLoading) ? AppColors.heroGradient : null,
-                      color: (_hasText && !state.isLoading) ? null : AppColors.divider,
+                      color: (_hasText && !state.isLoading) ? null : (isDark ? context.cardBg : AppColors.divider),
                       shape: BoxShape.circle,
                       boxShadow: (_hasText && !state.isLoading)
-                          ? [BoxShadow(color: AppColors.primary.withOpacity(0.4), blurRadius: 12, offset: const Offset(0, 4))]
+                          ? [BoxShadow(color: AppColors.primary.withValues(alpha: 0.4), blurRadius: 12, offset: const Offset(0, 4))]
                           : [],
                     ),
                     child: Icon(
                       state.isLoading ? Icons.more_horiz_rounded : Icons.send_rounded,
-                      color: (_hasText && !state.isLoading) ? Colors.white : AppColors.textLight,
+                      color: (_hasText && !state.isLoading) ? Colors.white : context.textLt,
                       size: 20,
                     ),
                   ),
@@ -369,66 +370,73 @@ class _EmptyChat extends StatelessWidget {
   const _EmptyChat();
 
   @override
-  Widget build(BuildContext context) => Center(
-        child: FadeSlideIn(
-          duration: const Duration(milliseconds: 500),
-          beginOffset: const Offset(0, 0.08),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 32),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                // Glowing avatar
-                Container(
-                  width: 90, height: 90,
-                  decoration: BoxDecoration(
-                    gradient: AppColors.heroGradient,
-                    shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(color: AppColors.primary.withOpacity(0.35), blurRadius: 24, offset: const Offset(0, 8)),
-                    ],
-                  ),
-                  child: const Icon(Icons.smart_toy_rounded, size: 44, color: Colors.white),
-                ),
-                const SizedBox(height: 20),
-
-                Text(
-                  'Your AI Study Coach 🤖',
-                  style: GoogleFonts.outfit(
-                    fontSize: 22,
-                    fontWeight: FontWeight.w900,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  'Ask me anything — concepts, quiz me,\nor get a personalised study plan!',
-                  textAlign: TextAlign.center,
-                  style: GoogleFonts.outfit(
-                    fontSize: 14,
-                    color: AppColors.textSecondary,
-                    height: 1.55,
-                  ),
-                ),
-                const SizedBox(height: 28),
-
-                // Quick action chips
-                const Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  alignment: WrapAlignment.center,
-                  children: [
-                    _QuickChip(emoji: '📚', label: 'Explain a concept'),
-                    _QuickChip(emoji: '🧠', label: 'Quiz me'),
-                    _QuickChip(emoji: '🎯', label: 'Study tips'),
-                    _QuickChip(emoji: '📝', label: 'Summarise notes'),
+  Widget build(BuildContext context) {
+    final isDark = context.isDark;
+    return Center(
+      child: FadeSlideIn(
+        duration: const Duration(milliseconds: 500),
+        beginOffset: const Offset(0, 0.08),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 32),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Glowing avatar
+              Container(
+                width: 90, height: 90,
+                decoration: BoxDecoration(
+                  gradient: AppColors.heroGradient,
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.primary.withValues(alpha: isDark ? 0.45 : 0.35),
+                      blurRadius: 24,
+                      offset: const Offset(0, 8),
+                    ),
                   ],
                 ),
-              ],
-            ),
+                child: const Icon(Icons.smart_toy_rounded, size: 44, color: Colors.white),
+              ),
+              const SizedBox(height: 20),
+
+              Text(
+                'Your AI Study Coach 🤖',
+                style: GoogleFonts.outfit(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w900,
+                  color: context.textPri,
+                ),
+              ),
+              const SizedBox(height: 10),
+              Text(
+                'Ask me anything — concepts, quiz me,\nor get a personalised study plan!',
+                textAlign: TextAlign.center,
+                style: GoogleFonts.outfit(
+                  fontSize: 14,
+                  color: context.textSec,
+                  height: 1.55,
+                ),
+              ),
+              const SizedBox(height: 28),
+
+              // Quick action chips
+              const Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                alignment: WrapAlignment.center,
+                children: [
+                  _QuickChip(emoji: '📚', label: 'Explain a concept'),
+                  _QuickChip(emoji: '🧠', label: 'Quiz me'),
+                  _QuickChip(emoji: '🎯', label: 'Study tips'),
+                  _QuickChip(emoji: '📝', label: 'Summarise notes'),
+                ],
+              ),
+            ],
           ),
         ),
-      );
+      ),
+    );
+  }
 }
 
 // ── Quick chip ───────────────────────────────────────────────────────────────
@@ -439,16 +447,23 @@ class _QuickChip extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final isDark = context.isDark;
     return PressButton(
       scaleDown: 0.94,
       onTap: () => ref.read(aiCoachProvider.notifier).sendMessage('$emoji $label'),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: context.cardBg,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: AppColors.divider, width: 1.5),
-          boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 8, offset: const Offset(0, 2))],
+          border: Border.all(color: isDark ? context.borderCol : AppColors.divider, width: 1.5),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.04),
+              blurRadius: 8,
+              offset: const Offset(0, 2),
+            )
+          ],
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -460,7 +475,7 @@ class _QuickChip extends ConsumerWidget {
               style: GoogleFonts.outfit(
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
-                color: AppColors.textPrimary,
+                color: context.textPri,
               ),
             ),
           ],
@@ -494,56 +509,66 @@ class _TypingBubbleState extends State<_TypingBubble> with SingleTickerProviderS
   }
 
   @override
-  Widget build(BuildContext context) => Align(
-        alignment: Alignment.centerLeft,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            Container(
-              width: 30, height: 30,
-              margin: const EdgeInsets.only(right: 8, bottom: 2),
-              decoration: const BoxDecoration(
-                gradient: AppColors.heroGradient,
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(Icons.smart_toy_rounded, color: Colors.white, size: 16),
+  Widget build(BuildContext context) {
+    final isDark = context.isDark;
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Container(
+            width: 30, height: 30,
+            margin: const EdgeInsets.only(right: 8, bottom: 2),
+            decoration: const BoxDecoration(
+              gradient: AppColors.heroGradient,
+              shape: BoxShape.circle,
             ),
-            Container(
-              margin: const EdgeInsets.symmetric(vertical: 4),
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-              decoration: BoxDecoration(
-                color: Theme.of(context).cardTheme.color,
-                borderRadius: const BorderRadius.only(
-                  topLeft: Radius.circular(20),
-                  topRight: Radius.circular(20),
-                  bottomRight: Radius.circular(20),
-                  bottomLeft: Radius.circular(4),
-                ),
-                boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 8, offset: const Offset(0, 2))],
+            child: const Icon(Icons.smart_toy_rounded, color: Colors.white, size: 16),
+          ),
+          Container(
+            margin: const EdgeInsets.symmetric(vertical: 4),
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+            decoration: BoxDecoration(
+              color: context.cardBg,
+              borderRadius: const BorderRadius.only(
+                topLeft: Radius.circular(20),
+                topRight: Radius.circular(20),
+                bottomRight: Radius.circular(20),
+                bottomLeft: Radius.circular(4),
               ),
-              child: AnimatedBuilder(
-                animation: _ctrl,
-                builder: (_, __) => Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: List.generate(3, (i) {
-                    final delay = i / 3;
-                    final value = ((_ctrl.value - delay) % 1.0).clamp(0.0, 1.0);
-                    final scale = 0.6 + 0.4 * (value < 0.5 ? value * 2 : (1 - value) * 2);
-                    return Container(
-                      margin: const EdgeInsets.symmetric(horizontal: 3),
-                      width: 8, height: 8,
-                      decoration: BoxDecoration(
-                        color: AppColors.primary.withOpacity(0.3 + scale * 0.7),
-                        shape: BoxShape.circle,
-                      ),
-                      transform: Matrix4.identity()..scale(scale),
-                      transformAlignment: Alignment.center,
-                    );
-                  }),
-                ),
+              border: isDark ? Border.all(color: context.borderCol) : null,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.05),
+                  blurRadius: 8,
+                  offset: const Offset(0, 2),
+                )
+              ],
+            ),
+            child: AnimatedBuilder(
+              animation: _ctrl,
+              builder: (_, __) => Row(
+                mainAxisSize: MainAxisSize.min,
+                children: List.generate(3, (i) {
+                  final delay = i / 3;
+                  final value = ((_ctrl.value - delay) % 1.0).clamp(0.0, 1.0);
+                  final scale = 0.6 + 0.4 * (value < 0.5 ? value * 2 : (1 - value) * 2);
+                  return Container(
+                    margin: const EdgeInsets.symmetric(horizontal: 3),
+                    width: 8, height: 8,
+                    decoration: BoxDecoration(
+                      color: AppColors.primary.withValues(alpha: 0.3 + scale * 0.7),
+                      shape: BoxShape.circle,
+                    ),
+                    transform: Matrix4.diagonal3Values(scale, scale, 1.0),
+                    transformAlignment: Alignment.center,
+                  );
+                }),
               ),
             ),
-          ],
-        ),
-      );
+          ),
+        ],
+      ),
+    );
+  }
 }
