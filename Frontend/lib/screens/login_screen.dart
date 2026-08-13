@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../providers/auth_provider.dart';
 import '../widgets/loading_overlay.dart';
+import '../widgets/animations.dart';
 import '../app_theme.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
@@ -67,163 +68,165 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             child: ConstrainedBox(
               constraints: BoxConstraints(minHeight: size.height - MediaQuery.of(context).padding.top - MediaQuery.of(context).padding.bottom),
               child: IntrinsicHeight(
-                child: Form(
-                  key: _formKey,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const SizedBox(height: 48),
+                child: FadeSlideIn(
+                  duration: const Duration(milliseconds: 260),
+                  child: Form(
+                    key: _formKey,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const SizedBox(height: 48),
 
-                      // ── Brand logo ───────────────────────────
-                      Center(
-                        child: Container(
-                          width: 68,
-                          height: 68,
-                          decoration: BoxDecoration(
-                            color: isDark ? AppColors.primary.withValues(alpha: 0.22) : AppColors.primaryLight,
-                            borderRadius: BorderRadius.circular(20),
+                        // ── Brand logo ───────────────────────────
+                        Center(
+                          child: Container(
+                            width: 68,
+                            height: 68,
+                            decoration: BoxDecoration(
+                              color: isDark ? AppColors.primary.withValues(alpha: 0.22) : AppColors.primaryLight,
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Icon(Icons.school_rounded,
+                                color: isDark ? const Color(0xFF9B8DF7) : AppColors.primary, size: 32),
                           ),
-                          child: Icon(Icons.school_rounded,
-                              color: isDark ? const Color(0xFF9B8DF7) : AppColors.primary, size: 32),
                         ),
-                      ),
-                      const SizedBox(height: 20),
+                        const SizedBox(height: 20),
 
-                      // ── Heading ──────────────────────────────
-                      Center(
-                        child: Text('Welcome back',
-                            style: GoogleFonts.outfit(
-                                fontSize: 28,
-                                fontWeight: FontWeight.w800,
-                                color: context.textPri,
-                                letterSpacing: -0.5)),
-                      ),
-                      const SizedBox(height: 6),
-                      Center(
-                        child: Text('Sign in to your account',
-                            style: GoogleFonts.outfit(
-                                fontSize: 15,
-                                color: context.textSec)),
-                      ),
-                      const SizedBox(height: 40),
+                        // ── Heading ──────────────────────────────
+                        Center(
+                          child: Text('Welcome back',
+                              style: GoogleFonts.outfit(
+                                  fontSize: 28,
+                                  fontWeight: FontWeight.w800,
+                                  color: context.textPri,
+                                  letterSpacing: -0.5)),
+                        ),
+                        const SizedBox(height: 6),
+                        Center(
+                          child: Text('Sign in to your account',
+                              style: GoogleFonts.outfit(
+                                  fontSize: 15,
+                                  color: context.textSec)),
+                        ),
+                        const SizedBox(height: 40),
 
-                      // ── Email ────────────────────────────────
-                      _FieldLabel('Email address', color: context.textPri),
-                      const SizedBox(height: 8),
-                      TextFormField(
-                        controller: _emailCtrl,
-                        keyboardType: TextInputType.emailAddress,
-                        textInputAction: TextInputAction.next,
-                        style: GoogleFonts.outfit(fontSize: 15, color: context.textPri),
-                        decoration: _inputDeco(
+                        // ── Email ────────────────────────────────
+                        _FieldLabel('Email address', color: context.textPri),
+                        const SizedBox(height: 8),
+                        TextFormField(
+                          controller: _emailCtrl,
+                          keyboardType: TextInputType.emailAddress,
+                          textInputAction: TextInputAction.next,
+                          style: GoogleFonts.outfit(fontSize: 15, color: context.textPri),
+                          decoration: _inputDeco(
+                              context: context,
+                              hint: 'you@university.edu',
+                              icon: Icons.email_outlined),
+                          validator: (v) => (v == null || !v.contains('@'))
+                              ? 'Enter a valid email'
+                              : null,
+                        ),
+                        const SizedBox(height: 20),
+
+                        // ── Password ─────────────────────────────
+                        _FieldLabel('Password', color: context.textPri),
+                        const SizedBox(height: 8),
+                        TextFormField(
+                          controller: _passCtrl,
+                          obscureText: _obscure,
+                          textInputAction: TextInputAction.done,
+                          onFieldSubmitted: (_) => _submit(),
+                          style: GoogleFonts.outfit(fontSize: 15, color: context.textPri),
+                          decoration: _inputDeco(
                             context: context,
-                            hint: 'you@university.edu',
-                            icon: Icons.email_outlined),
-                        validator: (v) => (v == null || !v.contains('@'))
-                            ? 'Enter a valid email'
-                            : null,
-                      ),
-                      const SizedBox(height: 20),
-
-                      // ── Password ─────────────────────────────
-                      _FieldLabel('Password', color: context.textPri),
-                      const SizedBox(height: 8),
-                      TextFormField(
-                        controller: _passCtrl,
-                        obscureText: _obscure,
-                        textInputAction: TextInputAction.done,
-                        onFieldSubmitted: (_) => _submit(),
-                        style: GoogleFonts.outfit(fontSize: 15, color: context.textPri),
-                        decoration: _inputDeco(
-                          context: context,
-                          hint: '••••••••',
-                          icon: Icons.lock_outline_rounded,
-                          suffix: GestureDetector(
-                            onTap: () => setState(() => _obscure = !_obscure),
-                            child: Icon(
-                              _obscure
-                                  ? Icons.visibility_off_outlined
-                                  : Icons.visibility_outlined,
-                              size: 20,
-                              color: context.textSec,
+                            hint: '••••••••',
+                            icon: Icons.lock_outline_rounded,
+                            suffix: IconButton(
+                              icon: Icon(
+                                _obscure
+                                    ? Icons.visibility_outlined
+                                    : Icons.visibility_off_outlined,
+                                color: context.textLt,
+                                size: 20,
+                              ),
+                              onPressed: () => setState(() => _obscure = !_obscure),
                             ),
                           ),
+                          validator: (v) => (v == null || v.length < 6)
+                              ? 'Minimum 6 characters'
+                              : null,
                         ),
-                        validator: (v) => (v == null || v.length < 6)
-                            ? 'Minimum 6 characters'
-                            : null,
-                      ),
-                      const SizedBox(height: 12),
+                        const SizedBox(height: 12),
 
-                      // ── Forgot password ───────────────────────
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: GestureDetector(
-                          onTap: () {
-                            final email = _emailCtrl.text.trim();
-                            context.push('/otp', extra: email.isEmpty ? 'user@example.com' : email);
-                          },
-                          child: Text('Forgot Password?',
-                              style: GoogleFonts.outfit(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600,
-                                  color: isDark ? const Color(0xFF9B8DF7) : AppColors.primary)),
+                        // ── Forgot password ───────────────────────
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: GestureDetector(
+                            onTap: () {
+                              final email = _emailCtrl.text.trim();
+                              context.push('/otp', extra: email.isEmpty ? 'user@example.com' : email);
+                            },
+                            child: Text('Forgot Password?',
+                                style: GoogleFonts.outfit(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                    color: isDark ? const Color(0xFF9B8DF7) : AppColors.primary)),
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 28),
+                        const SizedBox(height: 28),
 
-                      // ── Sign in button ────────────────────────
-                      _GradientButton(
-                        label: 'Sign In',
-                        isLoading: state.isLoading,
-                        onTap: state.isLoading ? null : _submit,
-                      ),
-                      const SizedBox(height: 24),
+                        // ── Sign in button ────────────────────────
+                        _GradientButton(
+                          label: 'Sign In',
+                          isLoading: state.isLoading,
+                          onTap: state.isLoading ? null : _submit,
+                        ),
+                        const SizedBox(height: 24),
 
-                      // ── Divider ───────────────────────────────
-                      Row(children: [
-                        Expanded(child: Divider(color: context.divColor)),
+                        // ── Divider ───────────────────────────────
+                        Row(children: [
+                          Expanded(child: Divider(color: context.divColor)),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            child: Text('OR',
+                                style: GoogleFonts.outfit(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: context.textLt,
+                                    letterSpacing: 1)),
+                          ),
+                          Expanded(child: Divider(color: context.divColor)),
+                        ]),
+                        const SizedBox(height: 20),
+
+                        // ── Google button ─────────────────────────
+                        _GoogleButton(),
+                        const Spacer(),
+
+                        // ── Bottom link ───────────────────────────
                         Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
-                          child: Text('OR',
-                              style: GoogleFonts.outfit(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                  color: context.textLt,
-                                  letterSpacing: 1)),
-                        ),
-                        Expanded(child: Divider(color: context.divColor)),
-                      ]),
-                      const SizedBox(height: 20),
-
-                      // ── Google button ─────────────────────────
-                      _GoogleButton(),
-                      const Spacer(),
-                      const SizedBox(height: 32),
-
-                      // ── Sign up link ──────────────────────────
-                      Center(
-                        child: GestureDetector(
-                          onTap: () => context.pushReplacement('/signup'),
-                          child: RichText(
-                            text: TextSpan(
-                              style: GoogleFonts.outfit(
-                                  fontSize: 14, color: context.textSec),
-                              children: [
-                                const TextSpan(text: "Don't have an account?  "),
-                                TextSpan(
-                                  text: 'Sign Up',
+                          padding: const EdgeInsets.symmetric(vertical: 24),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text("Don't have an account?",
                                   style: GoogleFonts.outfit(
-                                      color: isDark ? const Color(0xFF9B8DF7) : AppColors.primary,
-                                      fontWeight: FontWeight.w700),
-                                ),
-                              ],
-                            ),
+                                      fontSize: 14,
+                                      color: context.textSec)),
+                              const SizedBox(width: 4),
+                              GestureDetector(
+                                onTap: () => context.push('/signup'),
+                                child: Text('Sign up',
+                                    style: GoogleFonts.outfit(
+                                        fontSize: 14,
+                                        color: isDark ? const Color(0xFF9B8DF7) : AppColors.primary,
+                                        fontWeight: FontWeight.w700)),
+                              ),
+                            ],
                           ),
                         ),
-                      ),
-                      const SizedBox(height: 24),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -293,12 +296,12 @@ class _GradientButton extends StatelessWidget {
   final String label;
   final bool isLoading;
   final VoidCallback? onTap;
-  const _GradientButton(
-      {required this.label, required this.isLoading, this.onTap});
+  const _GradientButton({required this.label, this.isLoading = false, this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return PressButton(
+      scaleDown: 0.98,
       onTap: onTap,
       child: Container(
         width: double.infinity,
@@ -340,7 +343,8 @@ class _GoogleButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = context.isDark;
-    return GestureDetector(
+    return PressButton(
+      scaleDown: 0.98,
       onTap: () {},
       child: Container(
         width: double.infinity,

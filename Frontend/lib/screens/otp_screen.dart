@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../widgets/animations.dart';
 import '../app_theme.dart';
 
 class OtpScreen extends StatefulWidget {
@@ -49,141 +50,154 @@ class _OtpScreenState extends State<OtpScreen> {
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const SizedBox(height: 16),
-                // Back
-                GestureDetector(
-                  onTap: () => context.pop(),
-                  child: Container(
-                    width: 40, height: 40,
-                    decoration: BoxDecoration(
-                        color: context.cardBg,
-                        borderRadius: BorderRadius.circular(10),
-                        border: isDark ? Border.all(color: context.borderCol) : null),
-                    child: Icon(Icons.arrow_back_rounded,
-                        size: 20, color: context.textPri),
-                  ),
-                ),
-                const SizedBox(height: 36),
-
-                // Icon
-                Container(
-                  width: 52, height: 52,
-                  decoration: BoxDecoration(
-                      color: AppColors.primary,
-                      borderRadius: BorderRadius.circular(14)),
-                  child: const Icon(Icons.mark_email_read_outlined,
-                      color: Colors.white, size: 26),
-                ),
-                const SizedBox(height: 20),
-                Text('Check your email',
-                    style: GoogleFonts.outfit(
-                        fontSize: 28,
-                        fontWeight: FontWeight.w800,
-                        color: context.textPri,
-                        letterSpacing: -0.5)),
-                const SizedBox(height: 8),
-                Text(
-                  'We sent a 6-digit code to\n${widget.email}',
-                  style: GoogleFonts.outfit(
-                      fontSize: 14,
-                      color: context.textSec,
-                      height: 1.5),
-                ),
-                const SizedBox(height: 36),
-
-                // OTP field
-                _Label('6-digit OTP code', color: context.textPri),
-                const SizedBox(height: 8),
-                TextFormField(
-                  controller: _otpCtrl,
-                  keyboardType: TextInputType.number,
-                  maxLength: 6,
-                  textAlign: TextAlign.center,
-                  style: GoogleFonts.outfit(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 8,
-                      color: context.textPri),
-                  decoration: _inputDeco(context, '• • • • • •', Icons.pin_outlined)
-                      .copyWith(counterText: '', prefixIcon: null,
-                          contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 16, vertical: 16)),
-                  validator: (v) => v == null || v.length < 6
-                      ? 'Enter all 6 digits'
-                      : null,
-                ),
-                const SizedBox(height: 20),
-
-                // New password
-                _Label('New password', color: context.textPri),
-                const SizedBox(height: 8),
-                TextFormField(
-                  controller: _passCtrl,
-                  obscureText: _obscure,
-                  textInputAction: TextInputAction.done,
-                  onFieldSubmitted: (_) => _submit(),
-                  style: GoogleFonts.outfit(fontSize: 14, color: context.textPri),
-                  decoration: _inputDeco(
-                      context,
-                      'Min 8 characters', Icons.lock_outlined,
-                      suffix: IconButton(
-                        icon: Icon(
-                          _obscure
-                              ? Icons.visibility_off_outlined
-                              : Icons.visibility_outlined,
-                          size: 20,
-                          color: context.textSec,
-                        ),
-                        onPressed: () =>
-                            setState(() => _obscure = !_obscure),
-                      )),
-                  validator: (v) => v == null || v.length < 8
-                      ? 'At least 8 characters'
-                      : null,
-                ),
-                const SizedBox(height: 32),
-
-                // Submit
-                SizedBox(
-                  width: double.infinity,
-                  height: 52,
-                  child: ElevatedButton(
-                    onPressed: _loading ? null : _submit,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14)),
-                      elevation: 0,
-                    ),
-                    child: _loading
-                        ? const SizedBox(
-                            width: 20, height: 20,
-                            child: CircularProgressIndicator(
-                                strokeWidth: 2, color: Colors.white))
-                        : Text('Reset Password',
-                            style: GoogleFonts.outfit(
-                                fontSize: 16, fontWeight: FontWeight.w700)),
-                  ),
-                ),
-                const SizedBox(height: 20),
-                Center(
-                  child: GestureDetector(
+          child: FadeSlideIn(
+            duration: const Duration(milliseconds: 260),
+            child: Form(
+              key: _formKey,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SizedBox(height: 16),
+                  // Back
+                  GestureDetector(
                     onTap: () => context.pop(),
-                    child: Text('Back to login',
-                        style: GoogleFonts.outfit(
-                            fontSize: 13,
-                            color: isDark ? const Color(0xFF9B8DF7) : AppColors.primary,
-                            fontWeight: FontWeight.w600)),
+                    child: Container(
+                      width: 40, height: 40,
+                      decoration: BoxDecoration(
+                          color: context.cardBg,
+                          borderRadius: BorderRadius.circular(10),
+                          border: isDark ? Border.all(color: context.borderCol) : null),
+                      child: Icon(Icons.arrow_back_rounded,
+                          size: 20, color: context.textPri),
+                    ),
                   ),
-                ),
-                const SizedBox(height: 24),
-              ],
+                  const SizedBox(height: 36),
+
+                  // Icon
+                  Container(
+                    width: 52, height: 52,
+                    decoration: BoxDecoration(
+                        color: AppColors.primary,
+                        borderRadius: BorderRadius.circular(14)),
+                    child: const Icon(Icons.mark_email_read_outlined,
+                        color: Colors.white, size: 26),
+                  ),
+                  const SizedBox(height: 20),
+                  Text('Check your email',
+                      style: GoogleFonts.outfit(
+                          fontSize: 28,
+                          fontWeight: FontWeight.w800,
+                          color: context.textPri,
+                          letterSpacing: -0.5)),
+                  const SizedBox(height: 8),
+                  Text(
+                    'We sent a 6-digit code to\n${widget.email}',
+                    style: GoogleFonts.outfit(
+                        fontSize: 14,
+                        color: context.textSec,
+                        height: 1.5),
+                  ),
+                  const SizedBox(height: 36),
+
+                  // OTP field
+                  _Label('6-digit OTP code', color: context.textPri),
+                  const SizedBox(height: 8),
+                  TextFormField(
+                    controller: _otpCtrl,
+                    keyboardType: TextInputType.number,
+                    maxLength: 6,
+                    textAlign: TextAlign.center,
+                    style: GoogleFonts.outfit(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 8,
+                        color: context.textPri),
+                    decoration: _inputDeco(context, '• • • • • •', Icons.pin_outlined)
+                        .copyWith(counterText: '', prefixIcon: null,
+                            contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 16, vertical: 16)),
+                    validator: (v) => v == null || v.length < 6
+                        ? 'Enter all 6 digits'
+                        : null,
+                  ),
+                  const SizedBox(height: 20),
+
+                  // New password
+                  _Label('New password', color: context.textPri),
+                  const SizedBox(height: 8),
+                  TextFormField(
+                    controller: _passCtrl,
+                    obscureText: _obscure,
+                    textInputAction: TextInputAction.done,
+                    onFieldSubmitted: (_) => _submit(),
+                    style: GoogleFonts.outfit(fontSize: 14, color: context.textPri),
+                    decoration: _inputDeco(
+                        context,
+                        'Min 8 characters', Icons.lock_outlined,
+                        suffix: IconButton(
+                          icon: Icon(
+                            _obscure
+                                ? Icons.visibility_off_outlined
+                                : Icons.visibility_outlined,
+                            size: 20,
+                            color: context.textSec,
+                          ),
+                          onPressed: () =>
+                              setState(() => _obscure = !_obscure),
+                        )),
+                    validator: (v) => v == null || v.length < 8
+                        ? 'At least 8 characters'
+                        : null,
+                  ),
+                  const SizedBox(height: 32),
+
+                  // Submit
+                  SizedBox(
+                    width: double.infinity,
+                    height: 52,
+                    child: PressButton(
+                      scaleDown: 0.98,
+                      onTap: _loading ? null : _submit,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: AppColors.primary,
+                          borderRadius: BorderRadius.circular(14),
+                          boxShadow: [
+                            BoxShadow(
+                              color: AppColors.primary.withValues(alpha: isDark ? 0.4 : 0.28),
+                              blurRadius: 12,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        alignment: Alignment.center,
+                        child: _loading
+                            ? const SizedBox(
+                                width: 20, height: 20,
+                                child: CircularProgressIndicator(
+                                    strokeWidth: 2, color: Colors.white))
+                            : Text('Reset Password',
+                                style: GoogleFonts.outfit(
+                                    fontSize: 16,
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w700)),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  Center(
+                    child: GestureDetector(
+                      onTap: () => context.pop(),
+                      child: Text('Back to login',
+                          style: GoogleFonts.outfit(
+                              fontSize: 13,
+                              color: isDark ? const Color(0xFF9B8DF7) : AppColors.primary,
+                              fontWeight: FontWeight.w700)),
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                ],
+              ),
             ),
           ),
         ),

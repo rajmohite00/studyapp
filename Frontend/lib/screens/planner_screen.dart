@@ -4,8 +4,9 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../providers/exam_plan_provider.dart';
 import '../models/exam_plan_model.dart';
-import '../app_theme.dart';
 import '../widgets/shimmer_box.dart';
+import '../widgets/animations.dart';
+import '../app_theme.dart';
 
 class PlannerScreen extends ConsumerStatefulWidget {
   const PlannerScreen({super.key});
@@ -121,67 +122,74 @@ class _PlannerBodyState extends ConsumerState<_PlannerBody> {
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         // ── Month Calendar ───────────────────────────────
-        Container(
-          decoration: BoxDecoration(
-            color: context.cardBg,
-            borderRadius: BorderRadius.circular(20),
-            border: isDark ? Border.all(color: context.borderCol) : null,
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.05),
-                blurRadius: 12,
-                offset: const Offset(0, 4),
-              )
-            ],
-          ),
-          child: Column(children: [
-            // Month header
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 18, 20, 10),
-              child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                Text(_monthLabel(_focusedMonth), style: GoogleFonts.outfit(
-                    fontSize: 16, fontWeight: FontWeight.w700, color: context.textPri)),
-                Row(children: [
-                  _CalNavBtn(icon: Icons.chevron_left_rounded, onTap: () {
-                    setState(() => _focusedMonth =
-                        DateTime(_focusedMonth.year, _focusedMonth.month - 1));
-                  }),
-                  const SizedBox(width: 4),
-                  _CalNavBtn(icon: Icons.chevron_right_rounded, onTap: () {
-                    setState(() => _focusedMonth =
-                        DateTime(_focusedMonth.year, _focusedMonth.month + 1));
-                  }),
+        FadeSlideIn(
+          duration: const Duration(milliseconds: 250),
+          child: Container(
+            decoration: BoxDecoration(
+              color: context.cardBg,
+              borderRadius: BorderRadius.circular(20),
+              border: isDark ? Border.all(color: context.borderCol) : null,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.05),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                )
+              ],
+            ),
+            child: Column(children: [
+              // Month header
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 18, 20, 10),
+                child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                  Text(_monthLabel(_focusedMonth), style: GoogleFonts.outfit(
+                      fontSize: 16, fontWeight: FontWeight.w700, color: context.textPri)),
+                  Row(children: [
+                    _CalNavBtn(icon: Icons.chevron_left_rounded, onTap: () {
+                      setState(() => _focusedMonth =
+                          DateTime(_focusedMonth.year, _focusedMonth.month - 1));
+                    }),
+                    const SizedBox(width: 4),
+                    _CalNavBtn(icon: Icons.chevron_right_rounded, onTap: () {
+                      setState(() => _focusedMonth =
+                          DateTime(_focusedMonth.year, _focusedMonth.month + 1));
+                    }),
+                  ]),
                 ]),
-              ]),
-            ),
-            // Day headers
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: Row(
-                children: ['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((d) => Expanded(
-                  child: Center(child: Text(d, style: GoogleFonts.outfit(fontSize: 12,
-                      fontWeight: FontWeight.w600, color: context.textSec))),
-                )).toList(),
               ),
-            ),
-            const SizedBox(height: 4),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(8, 0, 8, 16),
-              child: Column(children: _buildCalendarRows()),
-            ),
-          ]),
+              // Day headers
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                child: Row(
+                  children: ['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((d) => Expanded(
+                    child: Center(child: Text(d, style: GoogleFonts.outfit(fontSize: 12,
+                        fontWeight: FontWeight.w600, color: context.textSec))),
+                  )).toList(),
+                ),
+              ),
+              const SizedBox(height: 4),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(8, 0, 8, 16),
+                child: Column(children: _buildCalendarRows()),
+              ),
+            ]),
+          ),
         ),
         const SizedBox(height: 20),
 
         // ── Task section ─────────────────────────────────
-        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-          Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(_dayLabel(_selectedDay), style: GoogleFonts.outfit(fontSize: 16,
-                fontWeight: FontWeight.w700, color: context.textPri)),
-            Text('${tasks.length} task${tasks.length != 1 ? 's' : ''}',
-                style: GoogleFonts.outfit(fontSize: 12, color: context.textSec)),
+        FadeSlideIn(
+          delay: const Duration(milliseconds: 60),
+          duration: const Duration(milliseconds: 250),
+          child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+            Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(_dayLabel(_selectedDay), style: GoogleFonts.outfit(fontSize: 16,
+                  fontWeight: FontWeight.w700, color: context.textPri)),
+              Text('${tasks.length} task${tasks.length != 1 ? 's' : ''}',
+                  style: GoogleFonts.outfit(fontSize: 12, color: context.textSec)),
+            ]),
           ]),
-        ]),
+        ),
         const SizedBox(height: 14),
 
         if (tasks.isEmpty)
@@ -193,7 +201,11 @@ class _PlannerBodyState extends ConsumerState<_PlannerBody> {
             ),
           )
         else
-          ...tasks.map((e) => _TaskCard(task: e.value, index: e.key, planId: widget.plan.id)),
+          ...tasks.map((e) => FadeSlideIn(
+                delay: Duration(milliseconds: (40 * e.key).clamp(0, 200)),
+                duration: const Duration(milliseconds: 220),
+                child: _TaskCard(task: e.value, index: e.key, planId: widget.plan.id),
+              )),
       ]),
     );
   }

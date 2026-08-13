@@ -4,8 +4,9 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../providers/test_provider.dart';
 import '../models/test_model.dart';
-import '../app_theme.dart';
 import '../widgets/shimmer_box.dart';
+import '../widgets/animations.dart';
+import '../app_theme.dart';
 
 class TestHistoryScreen extends ConsumerStatefulWidget {
   const TestHistoryScreen({super.key});
@@ -173,16 +174,20 @@ class _TestHistoryScreenState extends ConsumerState<TestHistoryScreen> {
                 return ListView.builder(
                   padding: const EdgeInsets.all(16),
                   itemCount: filtered.length,
-                  itemBuilder: (ctx, i) => _HistoryItem(
-                    test: filtered[i],
-                    onTap: () =>
-                        context.push('/tests/report/${filtered[i].id}'),
-                    onDelete: () async {
-                      await ref
-                          .read(testServiceProvider)
-                          .deleteTest(filtered[i].id);
-                      ref.invalidate(testHistoryProvider);
-                    },
+                  itemBuilder: (ctx, i) => FadeSlideIn(
+                    delay: Duration(milliseconds: (30 * i).clamp(0, 180)),
+                    duration: const Duration(milliseconds: 220),
+                    child: _HistoryItem(
+                      test: filtered[i],
+                      onTap: () =>
+                          context.push('/tests/report/${filtered[i].id}'),
+                      onDelete: () async {
+                        await ref
+                            .read(testServiceProvider)
+                            .deleteTest(filtered[i].id);
+                        ref.invalidate(testHistoryProvider);
+                      },
+                    ),
                   ),
                 );
               },

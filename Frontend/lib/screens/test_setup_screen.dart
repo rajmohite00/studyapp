@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../providers/test_provider.dart';
 import '../providers/auth_provider.dart';
+import '../widgets/animations.dart';
 import '../app_theme.dart';
 
 const _kDefaultSubjects = [
@@ -440,7 +441,8 @@ class _TestSetupState extends ConsumerState<TestSetupScreen> {
           color: context.surfaceBg,
           padding: EdgeInsets.fromLTRB(
               20, 12, 20, MediaQuery.of(context).padding.bottom + 12),
-          child: GestureDetector(
+          child: PressButton(
+            scaleDown: 0.98,
             onTap: _generating ? null : _start,
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 200),
@@ -520,7 +522,8 @@ class _Chip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final selColor = selectedColor ?? AppColors.primary;
-    return GestureDetector(
+    return PressButton(
+      scaleDown: 0.95,
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 150),

@@ -6,6 +6,7 @@ import '../providers/test_provider.dart';
 import '../models/test_model.dart';
 import '../app_theme.dart';
 import '../widgets/shimmer_box.dart';
+import '../widgets/animations.dart';
 
 class TestsScreen extends ConsumerWidget {
   const TestsScreen({super.key});
@@ -45,16 +46,25 @@ class TestsScreen extends ConsumerWidget {
           padding: const EdgeInsets.fromLTRB(16, 20, 16, 40),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             // ── Start New Test CTA ────────────────────────
-            _StartTestBanner(),
+            const FadeSlideIn(
+              duration: Duration(milliseconds: 250),
+              child: _StartTestBanner(),
+            ),
             const SizedBox(height: 24),
 
             // ── Performance Overview ──────────────────────
-            const _SectionHeader('Performance Overview'),
-            const SizedBox(height: 12),
-            statsAsync.when(
-              loading: () => const ShimmerStatRow(),
-              error: (_, __) => const SizedBox(),
-              data: (stats) => _PerfGrid(stats: stats),
+            FadeSlideIn(
+              delay: const Duration(milliseconds: 60),
+              duration: const Duration(milliseconds: 250),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                const _SectionHeader('Performance Overview'),
+                const SizedBox(height: 12),
+                statsAsync.when(
+                  loading: () => const ShimmerStatRow(),
+                  error: (_, __) => const SizedBox(),
+                  data: (stats) => _PerfGrid(stats: stats),
+                ),
+              ]),
             ),
             const SizedBox(height: 24),
 
@@ -63,12 +73,16 @@ class TestsScreen extends ConsumerWidget {
               loading: () => const SizedBox(),
               error: (_, __) => const SizedBox(),
               data: (stats) => stats.weakTopics.isNotEmpty
-                  ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      const _SectionHeader('Needs Focus'),
-                      const SizedBox(height: 12),
-                      _NeedsFocusCard(topics: stats.weakTopics),
-                      const SizedBox(height: 24),
-                    ])
+                  ? FadeSlideIn(
+                      delay: const Duration(milliseconds: 100),
+                      duration: const Duration(milliseconds: 250),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        const _SectionHeader('Needs Focus'),
+                        const SizedBox(height: 12),
+                        _NeedsFocusCard(topics: stats.weakTopics),
+                        const SizedBox(height: 24),
+                      ]),
+                    )
                   : const SizedBox(),
             ),
 
@@ -84,42 +98,46 @@ class TestsScreen extends ConsumerWidget {
               error: (_, __) => const SizedBox(),
               data: (tests) {
                 if (tests.isEmpty) return const SizedBox();
-                return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                    const _SectionHeader('Recent History'),
-                    GestureDetector(
-                      onTap: () => context.push('/tests/history'),
-                      child: Text('View All', style: GoogleFonts.outfit(fontSize: 13,
-                          color: isDark ? const Color(0xFF9B8DF7) : AppColors.primary, fontWeight: FontWeight.w600)),
+                return FadeSlideIn(
+                  delay: const Duration(milliseconds: 140),
+                  duration: const Duration(milliseconds: 250),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                      const _SectionHeader('Recent History'),
+                      GestureDetector(
+                        onTap: () => context.push('/tests/history'),
+                        child: Text('View All', style: GoogleFonts.outfit(fontSize: 13,
+                            color: isDark ? const Color(0xFF9B8DF7) : AppColors.primary, fontWeight: FontWeight.w600)),
+                      ),
+                    ]),
+                    const SizedBox(height: 12),
+                    Container(
+                      decoration: BoxDecoration(
+                        color: context.cardBg,
+                        borderRadius: BorderRadius.circular(18),
+                        border: isDark ? Border.all(color: context.borderCol) : null,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.04),
+                            blurRadius: 10,
+                            offset: const Offset(0, 3),
+                          )
+                        ],
+                      ),
+                      child: Column(
+                        children: tests.take(4).toList().asMap().entries.map((e) {
+                          final isLast = e.key == tests.take(4).length - 1;
+                          return Column(children: [
+                            _HistoryRow(test: e.value,
+                                onTap: () => context.push('/tests/report/${e.value.id}')),
+                            if (!isLast)
+                              Divider(height: 1, indent: 16, color: context.divColor),
+                          ]);
+                        }).toList(),
+                      ),
                     ),
                   ]),
-                  const SizedBox(height: 12),
-                  Container(
-                    decoration: BoxDecoration(
-                      color: context.cardBg,
-                      borderRadius: BorderRadius.circular(18),
-                      border: isDark ? Border.all(color: context.borderCol) : null,
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.04),
-                          blurRadius: 10,
-                          offset: const Offset(0, 3),
-                        )
-                      ],
-                    ),
-                    child: Column(
-                      children: tests.take(4).toList().asMap().entries.map((e) {
-                        final isLast = e.key == tests.take(4).length - 1;
-                        return Column(children: [
-                          _HistoryRow(test: e.value,
-                              onTap: () => context.push('/tests/report/${e.value.id}')),
-                          if (!isLast)
-                            Divider(height: 1, indent: 16, color: context.divColor),
-                        ]);
-                      }).toList(),
-                    ),
-                  ),
-                ]);
+                );
               },
             ),
           ]),
@@ -129,11 +147,13 @@ class TestsScreen extends ConsumerWidget {
   }
 }
 
-// ── Start Test Banner ─────────────────────────────────────────────────────────
 class _StartTestBanner extends StatelessWidget {
+  const _StartTestBanner();
+
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return PressButton(
+      scaleDown: 0.97,
       onTap: () => context.push('/tests/setup'),
       child: Container(
         width: double.infinity,

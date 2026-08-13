@@ -8,6 +8,7 @@ import '../providers/test_provider.dart';
 import '../models/exam_plan_model.dart';
 import '../models/test_model.dart';
 import '../widgets/shimmer_box.dart';
+import '../widgets/animations.dart';
 import '../app_theme.dart';
 import 'planner_screen.dart';
 import 'ai_screen.dart';
@@ -164,33 +165,52 @@ class _HomeTab extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _HomeAppBar(firstName: firstName, greeting: greeting, user: user),
+              FadeSlideIn(
+                duration: const Duration(milliseconds: 250),
+                child: _HomeAppBar(firstName: firstName, greeting: greeting, user: user),
+              ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _QuickActionsGrid(),
+                    FadeSlideIn(
+                      delay: const Duration(milliseconds: 60),
+                      duration: const Duration(milliseconds: 250),
+                      child: _QuickActionsGrid(),
+                    ),
                     const SizedBox(height: 28),
                     planAsync.when(
                       loading: () => const _Shimmer(height: 180),
                       error: (_, __) => const SizedBox(),
-                      data: (plan) => plan == null
-                          ? _NoPlanCard()
-                          : _TodayPlanCard(plan: plan),
+                      data: (plan) => FadeSlideIn(
+                        delay: const Duration(milliseconds: 100),
+                        duration: const Duration(milliseconds: 250),
+                        child: plan == null
+                            ? _NoPlanCard()
+                            : _TodayPlanCard(plan: plan),
+                      ),
                     ),
                     statsAsync.when(
                       loading: () => const SizedBox(),
                       error: (_, __) => const SizedBox(),
                       data: (stats) => stats.totalTests > 0
-                          ? _ProgressRow(stats: stats)
+                          ? FadeSlideIn(
+                              delay: const Duration(milliseconds: 140),
+                              duration: const Duration(milliseconds: 250),
+                              child: _ProgressRow(stats: stats),
+                            )
                           : const SizedBox(),
                     ),
                     planAsync.when(
                       loading: () => const SizedBox(),
                       error: (_, __) => const SizedBox(),
                       data: (plan) => plan != null
-                          ? _ExamCountdown(plan: plan)
+                          ? FadeSlideIn(
+                              delay: const Duration(milliseconds: 180),
+                              duration: const Duration(milliseconds: 250),
+                              child: _ExamCountdown(plan: plan),
+                            )
                           : const SizedBox(),
                     ),
                     const SizedBox(height: 32),
@@ -311,7 +331,8 @@ class _ActionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = context.isDark;
-    return GestureDetector(
+    return PressButton(
+      scaleDown: 0.96,
       onTap: () => context.push(route),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),

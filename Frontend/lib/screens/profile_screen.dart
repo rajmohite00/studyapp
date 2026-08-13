@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../providers/auth_provider.dart';
 import '../providers/test_provider.dart';
+import '../widgets/animations.dart';
 import '../app_theme.dart';
 
 class ProfileScreen extends ConsumerWidget {
@@ -41,151 +42,169 @@ class ProfileScreen extends ConsumerWidget {
         padding: const EdgeInsets.fromLTRB(16, 24, 16, 40),
         child: Column(children: [
           // ── Avatar & name ────────────────────────────
-          Stack(children: [
-            Container(
-              width: 90, height: 90,
-              decoration: BoxDecoration(
-                gradient: AppColors.heroGradient,
-                shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.primary.withValues(alpha: isDark ? 0.4 : 0.25),
-                    blurRadius: 16,
-                    offset: const Offset(0, 6),
-                  )
-                ],
-              ),
-              child: Center(child: Text(initials, style: GoogleFonts.outfit(
-                  fontSize: 30, fontWeight: FontWeight.w800, color: Colors.white))),
-            ),
-            Positioned(
-              bottom: 0, right: 0,
-              child: GestureDetector(
-                onTap: () => context.push('/profile-setup'),
-                child: Container(
-                  width: 28, height: 28,
+          FadeSlideIn(
+            duration: const Duration(milliseconds: 250),
+            child: Column(children: [
+              Stack(children: [
+                Container(
+                  width: 90, height: 90,
                   decoration: BoxDecoration(
-                    color: context.cardBg,
+                    gradient: AppColors.heroGradient,
                     shape: BoxShape.circle,
-                    border: Border.all(color: context.surfaceBg, width: 2),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.10),
-                        blurRadius: 6,
-                        offset: const Offset(0, 2),
+                        color: AppColors.primary.withValues(alpha: isDark ? 0.4 : 0.25),
+                        blurRadius: 16,
+                        offset: const Offset(0, 6),
                       )
                     ],
                   ),
-                  child: Icon(Icons.edit_rounded,
-                      size: 14, color: isDark ? const Color(0xFF9B8DF7) : AppColors.primary),
+                  child: Center(child: Text(initials, style: GoogleFonts.outfit(
+                      fontSize: 30, fontWeight: FontWeight.w800, color: Colors.white))),
                 ),
-              ),
-            ),
-          ]),
-          const SizedBox(height: 14),
-          Text(user.name, style: GoogleFonts.outfit(
-              fontSize: 20, fontWeight: FontWeight.w800, color: context.textPri)),
-          const SizedBox(height: 4),
-          Text(user.email, style: GoogleFonts.outfit(
-              fontSize: 13, color: context.textSec)),
-          const SizedBox(height: 12),
-          // Tags
-          Wrap(spacing: 8, alignment: WrapAlignment.center, children: [
-            if (user.profile.grade.isNotEmpty)
-              _Tag(label: user.profile.grade, filled: false),
-            if (user.profile.targetExam.isNotEmpty)
-              _Tag(label: user.profile.targetExam, filled: true),
-          ]),
+                Positioned(
+                  bottom: 0, right: 0,
+                  child: GestureDetector(
+                    onTap: () => context.push('/profile-setup'),
+                    child: Container(
+                      width: 28, height: 28,
+                      decoration: BoxDecoration(
+                        color: context.cardBg,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: context.surfaceBg, width: 2),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.10),
+                            blurRadius: 6,
+                            offset: const Offset(0, 2),
+                          )
+                        ],
+                      ),
+                      child: Icon(Icons.edit_rounded,
+                          size: 14, color: isDark ? const Color(0xFF9B8DF7) : AppColors.primary),
+                    ),
+                  ),
+                ),
+              ]),
+              const SizedBox(height: 14),
+              Text(user.name, style: GoogleFonts.outfit(
+                  fontSize: 20, fontWeight: FontWeight.w800, color: context.textPri)),
+              const SizedBox(height: 4),
+              Text(user.email, style: GoogleFonts.outfit(
+                  fontSize: 13, color: context.textSec)),
+              const SizedBox(height: 12),
+              // Tags
+              Wrap(spacing: 8, alignment: WrapAlignment.center, children: [
+                if (user.profile.grade.isNotEmpty)
+                  _Tag(label: user.profile.grade, filled: false),
+                if (user.profile.targetExam.isNotEmpty)
+                  _Tag(label: user.profile.targetExam, filled: true),
+              ]),
+            ]),
+          ),
           const SizedBox(height: 24),
 
           // ── Stats ─────────────────────────────────────
           statsAsync.when(
             loading: () => const SizedBox(),
             error: (_, __) => const SizedBox(),
-            data: (stats) => Container(
-              decoration: BoxDecoration(
-                color: context.cardBg,
-                borderRadius: BorderRadius.circular(18),
-                border: isDark ? Border.all(color: context.borderCol) : null,
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.04),
-                    blurRadius: 10,
-                    offset: const Offset(0, 3),
-                  )
-                ],
+            data: (stats) => FadeSlideIn(
+              delay: const Duration(milliseconds: 60),
+              duration: const Duration(milliseconds: 250),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: context.cardBg,
+                  borderRadius: BorderRadius.circular(18),
+                  border: isDark ? Border.all(color: context.borderCol) : null,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.04),
+                      blurRadius: 10,
+                      offset: const Offset(0, 3),
+                    )
+                  ],
+                ),
+                child: Row(children: [
+                  Expanded(child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 20),
+                    child: Column(children: [
+                      Text('${stats.totalTests * 2}h',
+                          style: GoogleFonts.outfit(fontSize: 22,
+                              fontWeight: FontWeight.w800, color: isDark ? const Color(0xFF9B8DF7) : AppColors.primary)),
+                      Text('Hours Studied', style: GoogleFonts.outfit(
+                          fontSize: 12, color: context.textSec)),
+                    ]),
+                  )),
+                  Container(width: 1, height: 44, color: context.divColor),
+                  Expanded(child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 20),
+                    child: Column(children: [
+                      Text('${stats.totalTests}', style: GoogleFonts.outfit(
+                          fontSize: 22, fontWeight: FontWeight.w800, color: isDark ? const Color(0xFF9B8DF7) : AppColors.primary)),
+                      Text('Tests Taken', style: GoogleFonts.outfit(
+                          fontSize: 12, color: context.textSec)),
+                    ]),
+                  )),
+                  Container(width: 1, height: 44, color: context.divColor),
+                  Expanded(child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 20),
+                    child: Column(children: [
+                      Text('${stats.avgScore}%', style: GoogleFonts.outfit(
+                          fontSize: 22, fontWeight: FontWeight.w800, color: isDark ? const Color(0xFF9B8DF7) : AppColors.primary)),
+                      Text('Avg Score', style: GoogleFonts.outfit(
+                          fontSize: 12, color: context.textSec)),
+                    ]),
+                  )),
+                ]),
               ),
-              child: Row(children: [
-                Expanded(child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 20),
-                  child: Column(children: [
-                    Text('${stats.totalTests * 2}h',
-                        style: GoogleFonts.outfit(fontSize: 22,
-                            fontWeight: FontWeight.w800, color: isDark ? const Color(0xFF9B8DF7) : AppColors.primary)),
-                    Text('Hours Studied', style: GoogleFonts.outfit(
-                        fontSize: 12, color: context.textSec)),
-                  ]),
-                )),
-                Container(width: 1, height: 44, color: context.divColor),
-                Expanded(child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 20),
-                  child: Column(children: [
-                    Text('${stats.totalTests}', style: GoogleFonts.outfit(
-                        fontSize: 22, fontWeight: FontWeight.w800, color: isDark ? const Color(0xFF9B8DF7) : AppColors.primary)),
-                    Text('Tests Taken', style: GoogleFonts.outfit(
-                        fontSize: 12, color: context.textSec)),
-                  ]),
-                )),
-                Container(width: 1, height: 44, color: context.divColor),
-                Expanded(child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 20),
-                  child: Column(children: [
-                    Text('${stats.avgScore}%', style: GoogleFonts.outfit(
-                        fontSize: 22, fontWeight: FontWeight.w800, color: isDark ? const Color(0xFF9B8DF7) : AppColors.primary)),
-                    Text('Avg Score', style: GoogleFonts.outfit(
-                        fontSize: 12, color: context.textSec)),
-                  ]),
-                )),
-              ]),
             ),
           ),
           const SizedBox(height: 24),
 
           // ── Menu ──────────────────────────────────────
-          _MenuCard(items: [
-            _MI(icon: Icons.person_outline_rounded,    label: 'Account',
-                onTap: () => context.push('/profile-setup')),
-            _MI(icon: Icons.notifications_outlined,    label: 'Notifications',
-                onTap: () => context.push('/settings')),
-            _MI(icon: Icons.settings_outlined,         label: 'Settings',
-                onTap: () => context.push('/settings')),
-            _MI(icon: Icons.help_outline_rounded,      label: 'Help & Support',
-                onTap: () {}),
-            _MI(icon: Icons.security_outlined,         label: 'Privacy Policy',
-                onTap: () {}),
-            _MI(icon: Icons.info_outline_rounded,      label: 'About',
-                onTap: () {}),
-          ]),
+          FadeSlideIn(
+            delay: const Duration(milliseconds: 120),
+            duration: const Duration(milliseconds: 250),
+            child: _MenuCard(items: [
+              _MI(icon: Icons.person_outline_rounded,    label: 'Account',
+                  onTap: () => context.push('/profile-setup')),
+              _MI(icon: Icons.notifications_outlined,    label: 'Notifications',
+                  onTap: () => context.push('/settings')),
+              _MI(icon: Icons.settings_outlined,         label: 'Settings',
+                  onTap: () => context.push('/settings')),
+              _MI(icon: Icons.help_outline_rounded,      label: 'Help & Support',
+                  onTap: () {}),
+              _MI(icon: Icons.security_outlined,         label: 'Privacy Policy',
+                  onTap: () {}),
+              _MI(icon: Icons.info_outline_rounded,      label: 'About',
+                  onTap: () {}),
+            ]),
+          ),
           const SizedBox(height: 24),
 
           // ── Logout ────────────────────────────────────
-          GestureDetector(
-            onTap: () => _confirmLogout(context, ref),
-            child: Container(
-              width: double.infinity, height: 52,
-              decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF2C1515) : const Color(0xFFFFF0F0),
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                    color: const Color(0xFFEF4444).withValues(alpha: isDark ? 0.45 : 0.30), width: 1.5),
+          FadeSlideIn(
+            delay: const Duration(milliseconds: 160),
+            duration: const Duration(milliseconds: 250),
+            child: PressButton(
+              scaleDown: 0.97,
+              onTap: () => _confirmLogout(context, ref),
+              child: Container(
+                width: double.infinity, height: 52,
+                decoration: BoxDecoration(
+                  color: isDark ? const Color(0xFF2C1515) : const Color(0xFFFFF0F0),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                      color: const Color(0xFFEF4444).withValues(alpha: isDark ? 0.45 : 0.30), width: 1.5),
+                ),
+                child: Center(child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  const Icon(Icons.logout_rounded, color: Color(0xFFEF4444), size: 20),
+                  const SizedBox(width: 10),
+                  Text('Log Out', style: GoogleFonts.outfit(
+                      fontSize: 15, fontWeight: FontWeight.w700,
+                      color: const Color(0xFFEF4444))),
+                ])),
               ),
-              child: Center(child: Row(mainAxisSize: MainAxisSize.min, children: [
-                const Icon(Icons.logout_rounded, color: Color(0xFFEF4444), size: 20),
-                const SizedBox(width: 10),
-                Text('Log Out', style: GoogleFonts.outfit(
-                    fontSize: 15, fontWeight: FontWeight.w700,
-                    color: const Color(0xFFEF4444))),
-              ])),
             ),
           ),
           const SizedBox(height: 12),

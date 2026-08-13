@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../providers/theme_provider.dart';
 import '../providers/auth_provider.dart';
+import '../widgets/animations.dart';
 import '../app_theme.dart';
 
 // ── Extra prefs providers ─────────────────────────────────────────────────────
@@ -70,135 +71,163 @@ class SettingsScreen extends ConsumerWidget {
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(16, 20, 16, 48),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-
           // ── Appearance ───────────────────────────────────
-          _SectionLabel('Appearance', titleC),
-          const SizedBox(height: 10),
-          _SettingsCard(isDark: isDark, cardBg: cardBg, divColor: divC, items: [
-            _SwitchTile(
-              icon: Icons.dark_mode_outlined,
-              label: 'Dark Mode',
-              subtitle: 'Clean dark appearance',
-              value: isDark,
-              color: const Color(0xFF8B5CF6),
-              cardBg: cardBg,
-              titleColor: titleC,
-              subColor: subC,
-              onChanged: (_) => ref.read(themeProvider.notifier).toggle(),
-            ),
-          ]),
+          FadeSlideIn(
+            duration: const Duration(milliseconds: 240),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              _SectionLabel('Appearance', titleC),
+              const SizedBox(height: 10),
+              _SettingsCard(isDark: isDark, cardBg: cardBg, divColor: divC, items: [
+                _SwitchTile(
+                  icon: Icons.dark_mode_outlined,
+                  label: 'Dark Mode',
+                  subtitle: 'Clean dark appearance',
+                  value: isDark,
+                  color: const Color(0xFF8B5CF6),
+                  cardBg: cardBg,
+                  titleColor: titleC,
+                  subColor: subC,
+                  onChanged: (_) => ref.read(themeProvider.notifier).toggle(),
+                ),
+              ]),
+            ]),
+          ),
           const SizedBox(height: 22),
 
           // ── Notifications ─────────────────────────────────
-          _SectionLabel('Notifications', titleC),
-          const SizedBox(height: 10),
-          _SettingsCard(isDark: isDark, cardBg: cardBg, divColor: divC, items: [
-            _SwitchTile(
-              icon: Icons.notifications_outlined,
-              label: 'Push Notifications',
-              subtitle: 'Reminders and updates',
-              value: notif,
-              color: const Color(0xFF0EA5E9),
-              cardBg: cardBg, titleColor: titleC, subColor: subC,
-              onChanged: (_) => ref.read(_notifProvider.notifier).toggle(),
-            ),
-            _SwitchTile(
-              icon: Icons.volume_up_outlined,
-              label: 'Sound Effects',
-              subtitle: 'Sounds during tests & streaks',
-              value: sound,
-              color: const Color(0xFF10B981),
-              cardBg: cardBg, titleColor: titleC, subColor: subC,
-              onChanged: (_) => ref.read(_soundProvider.notifier).toggle(),
-            ),
-            _SwitchTile(
-              icon: Icons.local_fire_department_outlined,
-              label: 'Streak Reminders',
-              subtitle: 'Daily reminder to keep streak',
-              value: streak,
-              color: const Color(0xFFF59E0B),
-              cardBg: cardBg, titleColor: titleC, subColor: subC,
-              onChanged: (_) => ref.read(_streakReminderProvider.notifier).toggle(),
-            ),
-          ]),
+          FadeSlideIn(
+            delay: const Duration(milliseconds: 40),
+            duration: const Duration(milliseconds: 240),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              _SectionLabel('Notifications', titleC),
+              const SizedBox(height: 10),
+              _SettingsCard(isDark: isDark, cardBg: cardBg, divColor: divC, items: [
+                _SwitchTile(
+                  icon: Icons.notifications_outlined,
+                  label: 'Push Notifications',
+                  subtitle: 'Reminders and updates',
+                  value: notif,
+                  color: const Color(0xFF0EA5E9),
+                  cardBg: cardBg, titleColor: titleC, subColor: subC,
+                  onChanged: (_) => ref.read(_notifProvider.notifier).toggle(),
+                ),
+                _SwitchTile(
+                  icon: Icons.volume_up_outlined,
+                  label: 'Sound Effects',
+                  subtitle: 'Sounds during tests & streaks',
+                  value: sound,
+                  color: const Color(0xFF10B981),
+                  cardBg: cardBg, titleColor: titleC, subColor: subC,
+                  onChanged: (_) => ref.read(_soundProvider.notifier).toggle(),
+                ),
+                _SwitchTile(
+                  icon: Icons.local_fire_department_outlined,
+                  label: 'Streak Reminders',
+                  subtitle: 'Daily reminder to keep streak',
+                  value: streak,
+                  color: const Color(0xFFF59E0B),
+                  cardBg: cardBg, titleColor: titleC, subColor: subC,
+                  onChanged: (_) => ref.read(_streakReminderProvider.notifier).toggle(),
+                ),
+              ]),
+            ]),
+          ),
           const SizedBox(height: 22),
 
           // ── Account ───────────────────────────────────────
-          _SectionLabel('Account', titleC),
-          const SizedBox(height: 10),
-          _SettingsCard(isDark: isDark, cardBg: cardBg, divColor: divC, items: [
-            _NavTile(
-              icon: Icons.person_outline_rounded,
-              label: 'Edit Profile',
-              subtitle: user?.name ?? '',
-              color: AppColors.primary,
-              cardBg: cardBg, titleColor: titleC, subColor: subC,
-              onTap: () => context.push('/profile-setup'),
-            ),
-            _NavTile(
-              icon: Icons.lock_outline_rounded,
-              label: 'Change Password',
-              subtitle: 'Update your password',
-              color: AppColors.primary,
-              cardBg: cardBg, titleColor: titleC, subColor: subC,
-              onTap: () => context.push('/change-password'),
-            ),
-          ]),
+          FadeSlideIn(
+            delay: const Duration(milliseconds: 80),
+            duration: const Duration(milliseconds: 240),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              _SectionLabel('Account', titleC),
+              const SizedBox(height: 10),
+              _SettingsCard(isDark: isDark, cardBg: cardBg, divColor: divC, items: [
+                _NavTile(
+                  icon: Icons.person_outline_rounded,
+                  label: 'Edit Profile',
+                  subtitle: user?.name ?? '',
+                  color: AppColors.primary,
+                  cardBg: cardBg, titleColor: titleC, subColor: subC,
+                  onTap: () => context.push('/profile-setup'),
+                ),
+                _NavTile(
+                  icon: Icons.lock_outline_rounded,
+                  label: 'Change Password',
+                  subtitle: 'Update your password',
+                  color: AppColors.primary,
+                  cardBg: cardBg, titleColor: titleC, subColor: subC,
+                  onTap: () => context.push('/change-password'),
+                ),
+              ]),
+            ]),
+          ),
           const SizedBox(height: 22),
 
           // ── Study Preferences ─────────────────────────────
-          _SectionLabel('Study Preferences', titleC),
-          const SizedBox(height: 10),
-          _SettingsCard(isDark: isDark, cardBg: cardBg, divColor: divC, items: [
-            _SwitchTile(
-              icon: Icons.analytics_outlined,
-              label: 'Performance Analytics',
-              subtitle: 'Track detailed study stats',
-              value: analytics,
-              color: const Color(0xFFEF4444),
-              cardBg: cardBg, titleColor: titleC, subColor: subC,
-              onChanged: (_) => ref.read(_analyticsProvider.notifier).toggle(),
-            ),
-            _NavTile(
-              icon: Icons.school_outlined,
-              label: 'Study Goals',
-              subtitle: 'Set daily study targets',
-              color: const Color(0xFF10B981),
-              cardBg: cardBg, titleColor: titleC, subColor: subC,
-              onTap: () => context.push('/profile-setup'),
-            ),
-          ]),
+          FadeSlideIn(
+            delay: const Duration(milliseconds: 120),
+            duration: const Duration(milliseconds: 240),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              _SectionLabel('Study Preferences', titleC),
+              const SizedBox(height: 10),
+              _SettingsCard(isDark: isDark, cardBg: cardBg, divColor: divC, items: [
+                _SwitchTile(
+                  icon: Icons.analytics_outlined,
+                  label: 'Performance Analytics',
+                  subtitle: 'Track detailed study stats',
+                  value: analytics,
+                  color: const Color(0xFFEF4444),
+                  cardBg: cardBg, titleColor: titleC, subColor: subC,
+                  onChanged: (_) => ref.read(_analyticsProvider.notifier).toggle(),
+                ),
+                _NavTile(
+                  icon: Icons.school_outlined,
+                  label: 'Study Goals',
+                  subtitle: 'Set daily study targets',
+                  color: const Color(0xFF10B981),
+                  cardBg: cardBg, titleColor: titleC, subColor: subC,
+                  onTap: () => context.push('/profile-setup'),
+                ),
+              ]),
+            ]),
+          ),
           const SizedBox(height: 22),
 
           // ── Support ───────────────────────────────────────
-          _SectionLabel('Support', titleC),
-          const SizedBox(height: 10),
-          _SettingsCard(isDark: isDark, cardBg: cardBg, divColor: divC, items: [
-            _NavTile(
-              icon: Icons.help_outline_rounded,
-              label: 'Help & Support',
-              subtitle: 'FAQs and contact us',
-              color: const Color(0xFF0EA5E9),
-              cardBg: cardBg, titleColor: titleC, subColor: subC,
-              onTap: () {},
-            ),
-            _NavTile(
-              icon: Icons.security_outlined,
-              label: 'Privacy Policy',
-              subtitle: 'How we use your data',
-              color: const Color(0xFF8B5CF6),
-              cardBg: cardBg, titleColor: titleC, subColor: subC,
-              onTap: () {},
-            ),
-            _NavTile(
-              icon: Icons.info_outline_rounded,
-              label: 'About App',
-              subtitle: 'StudyCoach AI  v1.0.0',
-              color: context.textSec,
-              cardBg: cardBg, titleColor: titleC, subColor: subC,
-              onTap: () => _showAbout(context, isDark, titleC, subC),
-            ),
-          ]),
+          FadeSlideIn(
+            delay: const Duration(milliseconds: 160),
+            duration: const Duration(milliseconds: 240),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              _SectionLabel('Support', titleC),
+              const SizedBox(height: 10),
+              _SettingsCard(isDark: isDark, cardBg: cardBg, divColor: divC, items: [
+                _NavTile(
+                  icon: Icons.help_outline_rounded,
+                  label: 'Help & Support',
+                  subtitle: 'FAQs and contact us',
+                  color: const Color(0xFF0EA5E9),
+                  cardBg: cardBg, titleColor: titleC, subColor: subC,
+                  onTap: () {},
+                ),
+                _NavTile(
+                  icon: Icons.security_outlined,
+                  label: 'Privacy Policy',
+                  subtitle: 'How we use your data',
+                  color: const Color(0xFF8B5CF6),
+                  cardBg: cardBg, titleColor: titleC, subColor: subC,
+                  onTap: () {},
+                ),
+                _NavTile(
+                  icon: Icons.info_outline_rounded,
+                  label: 'About App',
+                  subtitle: 'StudyCoach AI  v1.0.0',
+                  color: context.textSec,
+                  cardBg: cardBg, titleColor: titleC, subColor: subC,
+                  onTap: () => _showAbout(context, isDark, titleC, subC),
+                ),
+              ]),
+            ]),
+          ),
           const SizedBox(height: 22),
 
           // ── Danger zone ───────────────────────────────────
