@@ -207,7 +207,8 @@ class SettingsScreen extends ConsumerWidget {
                   subtitle: 'FAQs and contact us',
                   color: const Color(0xFF0EA5E9),
                   cardBg: cardBg, titleColor: titleC, subColor: subC,
-                  onTap: () {},
+                  onTap: () => _showInfo(context, isDark, titleC, subC,
+                      'Help & Support', 'Need help with your study plan or tests? Ask the AI Tutor anytime or reach out to support@studycoach.app.'),
                 ),
                 _NavTile(
                   icon: Icons.security_outlined,
@@ -215,7 +216,8 @@ class SettingsScreen extends ConsumerWidget {
                   subtitle: 'How we use your data',
                   color: const Color(0xFF8B5CF6),
                   cardBg: cardBg, titleColor: titleC, subColor: subC,
-                  onTap: () {},
+                  onTap: () => _showInfo(context, isDark, titleC, subC,
+                      'Privacy Policy', 'Your study plans, test history, and chat sessions are stored securely and used only to personalize your learning experience.'),
                 ),
                 _NavTile(
                   icon: Icons.info_outline_rounded,
@@ -283,6 +285,29 @@ class SettingsScreen extends ConsumerWidget {
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         margin: const EdgeInsets.fromLTRB(16, 0, 16, 20),
+      ),
+    );
+  }
+
+  void _showInfo(BuildContext ctx, bool isDark, Color titleC, Color subC,
+      String title, String message) {
+    showDialog(
+      context: ctx,
+      builder: (_) => AlertDialog(
+        backgroundColor: ctx.cardBg,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text(title, style: GoogleFonts.outfit(
+            fontWeight: FontWeight.w800, color: titleC)),
+        content: Text(message,
+            style: GoogleFonts.outfit(color: subC, fontSize: 13, height: 1.5)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text('Close', style: GoogleFonts.outfit(
+                color: isDark ? const Color(0xFF9B8DF7) : AppColors.primary,
+                fontWeight: FontWeight.w700)),
+          ),
+        ],
       ),
     );
   }

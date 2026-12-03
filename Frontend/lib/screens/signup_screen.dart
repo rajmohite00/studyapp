@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../providers/auth_provider.dart';
+import '../services/dio_client.dart';
 import '../widgets/loading_overlay.dart';
 import '../widgets/animations.dart';
 import '../app_theme.dart';
@@ -19,9 +21,18 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
   final _emailCtrl = TextEditingController();
   final _passCtrl = TextEditingController();
   bool _obscure = true;
+  bool _wakingServer = false;
+  Timer? _waitTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    DioClient.warmUpServer();
+  }
 
   @override
   void dispose() {
+    _waitTimer?.cancel();
     _nameCtrl.dispose();
     _emailCtrl.dispose();
     _passCtrl.dispose();
@@ -30,12 +41,23 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
 
   Future<void> _signup() async {
     if (!_formKey.currentState!.validate()) return;
+    FocusScope.of(context).unfocus();
+    _waitTimer?.cancel();
+    setState(() => _wakingServer = false);
+    _waitTimer = Timer(const Duration(seconds: 4), () {
+      if (mounted && ref.read(authStateProvider).isLoading) {
+        setState(() => _wakingServer = true);
+      }
+    });
+
     await ref.read(authStateProvider.notifier).register(
           name: _nameCtrl.text.trim(),
           email: _emailCtrl.text.trim(),
           password: _passCtrl.text,
         );
+    _waitTimer?.cancel();
     if (!mounted) return;
+    if (_wakingServer) setState(() => _wakingServer = false);
     final s = ref.read(authStateProvider);
     if (s.isAuthenticated) context.go('/home');
     if (s.error != null) {
@@ -199,6 +221,19 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                         ),
                       ),
                     ),
+                    if (_wakingServer && state.isLoading) ...[
+                      const SizedBox(height: 10),
+                      Center(
+                        child: Text(
+                          'Waking up server, almost ready...',
+                          style: GoogleFonts.outfit(
+                            fontSize: 12,
+                            color: context.textSec,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                    ],
                     const SizedBox(height: 32),
 
                     Row(

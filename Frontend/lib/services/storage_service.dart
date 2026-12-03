@@ -10,11 +10,21 @@ class StorageService {
   static const _userIdKey = 'session_user_id';
   static const _loginTimeKey = 'session_login_time';
   static const _expiryTimeKey = 'session_expiry_time';
+  static const _lastEmailKey = 'last_login_email';
 
   static Future<void> init() async {
     _box = await Hive.openBox('study_coach_prefs');
     _prefs = await SharedPreferences.getInstance();
   }
+
+  static Future<void> saveLastEmail(String email) async {
+    final clean = email.trim().toLowerCase();
+    if (clean.isNotEmpty) {
+      await _prefs.setString(_lastEmailKey, clean);
+    }
+  }
+
+  static String? getLastEmail() => _prefs.getString(_lastEmailKey);
 
   // ── Tokens & Session ──────────────────────────────────────────────────────
   static Future<void> saveTokens(String access, String refresh) async {

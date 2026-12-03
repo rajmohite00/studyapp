@@ -1,5 +1,5 @@
 const Flashcard = require('../models/Flashcard');
-const { getOpenAIClient } = require('../config/openai');
+const { createCompletionWithFallback } = require('../config/openai');
 const { AppError } = require('../middlewares/errorMiddleware');
 
 // SuperMemo-2 (SM-2) Spaced Repetition Algorithm
@@ -29,34 +29,23 @@ const calculateSM2 = (quality, repetitions, previousInterval, previousEaseFactor
 };
 
 const generateFlashcards = async (userId, subject, topicContext) => {
-  const openai = getOpenAIClient();
   const prompt = `Based on the following study context for the subject "${subject}", generate 5 highly effective flashcards.
 Context: "${topicContext}"
 
 Extract the most important terms or concepts.
-Return ONLY a valid JSON array exactly like this:
-[
-  { "term": "Concept Name", "definition": "Clear, concise explanation" }
-]`;
+Return ONLY a valid JSON object exactly like this:
+{
+  "cards": [
+    { "term": "Concept Name", "definition": "Clear, concise explanation" }
+  ]
+}`;
 
-  let response;
-  try {
-    response = await openai.chat.completions.create({
-      model: 'llama-3.3-70b-versatile',
-      messages: [{ role: 'user', content: prompt }],
-      max_tokens: 1000,
-      temperature: 0.3,
-      response_format: { type: 'json_object' }
-    });
-  } catch (err) {
-     response = await openai.chat.completions.create({
-      model: 'llama-3.1-8b-instant',
-      messages: [{ role: 'user', content: prompt }],
-      max_tokens: 1000,
-      temperature: 0.3,
-      response_format: { type: 'json_object' }
-    });
-  }
+  const response = await createCompletionWithFallback({
+    messages: [{ role: 'user', content: prompt }],
+    maxTokens: 1500,
+    temperature: 0.3,
+    jsonMode: true,
+  });
 
   let cards = [];
   try {

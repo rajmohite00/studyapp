@@ -41,13 +41,18 @@ class _TestActiveScreenState extends ConsumerState<TestActiveScreen> {
     _started = true;
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted) return;
+      bool shouldAutoSubmit = false;
       setState(() {
         _elapsed++;
         if (_remaining != null) {
           _remaining = (_remaining! - 1).clamp(0, 999999);
-          if (_remaining == 0) _doSubmit();
+          if (_remaining == 0) shouldAutoSubmit = true;
         }
       });
+      if (shouldAutoSubmit) {
+        _timer?.cancel();
+        _doSubmit();
+      }
     });
   }
 

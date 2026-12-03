@@ -252,21 +252,34 @@ class _HomeAppBar extends StatelessWidget {
           ]),
         ),
         // Notification bell
-        Container(
-          width: 42, height: 42,
-          decoration: BoxDecoration(
-            color: context.cardBg,
-            shape: BoxShape.circle,
-            border: context.isDark ? Border.all(color: context.borderCol) : null,
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: context.isDark ? 0.3 : 0.06),
-                blurRadius: 8,
-                offset: const Offset(0, 2),
-              )
-            ],
+        GestureDetector(
+          onTap: () {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text('All caught up! No new notifications.',
+                    style: GoogleFonts.outfit(fontSize: 13)),
+                behavior: SnackBarBehavior.floating,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                margin: const EdgeInsets.fromLTRB(16, 0, 16, 20),
+              ),
+            );
+          },
+          child: Container(
+            width: 42, height: 42,
+            decoration: BoxDecoration(
+              color: context.cardBg,
+              shape: BoxShape.circle,
+              border: context.isDark ? Border.all(color: context.borderCol) : null,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: context.isDark ? 0.3 : 0.06),
+                  blurRadius: 8,
+                  offset: const Offset(0, 2),
+                )
+              ],
+            ),
+            child: Icon(Icons.notifications_outlined, size: 20, color: context.textSec),
           ),
-          child: Icon(Icons.notifications_outlined, size: 20, color: context.textSec),
         ),
         const SizedBox(width: 10),
         // Avatar
@@ -515,13 +528,13 @@ class _TodayPlanCard extends ConsumerWidget {
               final isLast = entry.key == tasks.length - 1;
               final e = entry.value;
               return Column(children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                  child: Row(children: [
-                    GestureDetector(
-                      onTap: () => ref.read(examPlanNotifierProvider.notifier)
-                          .toggleTask(plan.id, e.key, !e.value.isCompleted),
-                      child: AnimatedContainer(
+                InkWell(
+                  onTap: () => ref.read(examPlanNotifierProvider.notifier)
+                      .toggleTask(plan.id, e.key, !e.value.isCompleted),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    child: Row(children: [
+                      AnimatedContainer(
                         duration: const Duration(milliseconds: 200),
                         width: 22, height: 22,
                         decoration: BoxDecoration(
@@ -535,23 +548,23 @@ class _TodayPlanCard extends ConsumerWidget {
                             ? const Icon(Icons.check_rounded, color: Colors.white, size: 14)
                             : null,
                       ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(child: Text(e.value.topic,
-                        style: GoogleFonts.outfit(fontSize: 13,
-                            color: e.value.isCompleted ? context.textLt : context.textPri,
-                            fontWeight: FontWeight.w500,
-                            decoration: e.value.isCompleted ? TextDecoration.lineThrough : null))),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                      decoration: BoxDecoration(
-                          color: context.surfaceBg,
-                          borderRadius: BorderRadius.circular(6)),
-                      child: Text('${e.value.durationMinutes}m',
-                          style: GoogleFonts.outfit(fontSize: 11,
-                              color: context.textSec, fontWeight: FontWeight.w600)),
-                    ),
-                  ]),
+                      const SizedBox(width: 12),
+                      Expanded(child: Text(e.value.topic,
+                          style: GoogleFonts.outfit(fontSize: 13,
+                              color: e.value.isCompleted ? context.textLt : context.textPri,
+                              fontWeight: FontWeight.w500,
+                              decoration: e.value.isCompleted ? TextDecoration.lineThrough : null))),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        decoration: BoxDecoration(
+                            color: context.surfaceBg,
+                            borderRadius: BorderRadius.circular(6)),
+                        child: Text('${e.value.durationMinutes}m',
+                            style: GoogleFonts.outfit(fontSize: 11,
+                                color: context.textSec, fontWeight: FontWeight.w600)),
+                      ),
+                    ]),
+                  ),
                 ),
                 if (!isLast) Divider(height: 1, indent: 50, color: context.divColor),
               ]);

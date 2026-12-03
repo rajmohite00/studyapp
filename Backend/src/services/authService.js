@@ -7,10 +7,11 @@ const { v4: uuidv4 } = require('uuid');
 const REFRESH_TTL = 60 * 60 * 24 * 30; // 30 days in seconds
 
 const register = async ({ name, email, password }) => {
-  const existing = await User.findOne({ email });
+  const normalizedEmail = email.trim().toLowerCase();
+  const existing = await User.findOne({ email: normalizedEmail });
   if (existing) throw new AppError('Email already registered', 409, 'EMAIL_EXISTS');
 
-  const user = await User.create({ name, email, passwordHash: password });
+  const user = await User.create({ name: name.trim(), email: normalizedEmail, passwordHash: password });
 
   const payload = { sub: user._id.toString(), email: user.email, role: user.role };
   const accessToken = signAccessToken(payload);
@@ -24,8 +25,11 @@ const register = async ({ name, email, password }) => {
 };
 
 const login = async ({ email, password }) => {
-  const user = await User.findOne({ email }).select('+passwordHash');
-  if (!user) throw new AppError('Invalid credentials', 401, 'INVALID_CREDENTIALS');
+  const normalizedEmail = email.trim().toLowerCase();
+  const user = await User.findOne({ email: normalizedEmail }).select('+passwordHash');
+  if (!user || !user.passwordHash) {
+    throw new AppError('Invalid credentials', 401, 'INVALID_CREDENTIALS');
+  }
 
   const valid = await user.comparePassword(password);
   if (!valid) throw new AppError('Invalid credentials', 401, 'INVALID_CREDENTIALS');
@@ -74,7 +78,8 @@ const logout = async (userId, accessToken) => {
 };
 
 const forgotPassword = async (email) => {
-  const user = await User.findOne({ email });
+  const normalizedEmail = email.trim().toLowerCase();
+  const user = await User.findOne({ email: normalizedEmail });
   if (!user) return; // Silent — don't reveal if email exists
 
   const otp = Math.floor(100000 + Math.random() * 900000).toString();
@@ -85,12 +90,13 @@ const forgotPassword = async (email) => {
   await user.save({ validateBeforeSave: false });
 
   const notificationService = require('./notificationService');
-  await notificationService.sendOtpEmail(email, otp);
+  await notificationService.sendOtpEmail(normalizedEmail, otp);
   return otp; // returned for dev/testing; remove in prod
 };
 
 const resetPassword = async ({ email, otp, newPassword }) => {
-  const user = await User.findOne({ email }).select('+passwordResetOtp +passwordResetOtpExpires');
+  const normalizedEmail = email.trim().toLowerCase();
+  const user = await User.findOne({ email: normalizedEmail }).select('+passwordResetOtp +passwordResetOtpExpires');
   if (!user || user.passwordResetOtp !== otp) {
     throw new AppError('Invalid or expired OTP', 400, 'INVALID_OTP');
   }

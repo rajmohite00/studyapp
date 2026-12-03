@@ -1,6 +1,8 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../services/auth_service.dart';
 import '../widgets/animations.dart';
 import '../app_theme.dart';
 
@@ -28,17 +30,41 @@ class _OtpScreenState extends State<OtpScreen> {
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
-    setState(() => _loading = true);
-    await Future.delayed(const Duration(milliseconds: 800));
-    if (mounted) {
-      setState(() => _loading = false);
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('Password reset successfully!'),
-        backgroundColor: Color(0xFF059669),
-        behavior: SnackBarBehavior.floating,
-      ));
-      context.go('/login');
+    if (widget.email.trim().isEmpty) {
+      _showSnack('Email address is missing. Go back and enter your email.', isError: true);
+      return;
     }
+    setState(() => _loading = true);
+    try {
+      await AuthService().resetPassword(
+        email: widget.email.trim().toLowerCase(),
+        otp: _otpCtrl.text.trim(),
+        newPassword: _passCtrl.text,
+      );
+      if (!mounted) return;
+      setState(() => _loading = false);
+      _showSnack('Password reset successfully!');
+      context.go('/login');
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _loading = false);
+      String msg = 'Invalid or expired OTP. Please try again.';
+      if (e is DioException && e.response?.data is Map) {
+        final err = (e.response!.data as Map)['error'];
+        if (err is Map && err['message'] != null) {
+          msg = err['message'].toString();
+        }
+      }
+      _showSnack(msg, isError: true);
+    }
+  }
+
+  void _showSnack(String msg, {bool isError = false}) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(msg),
+      backgroundColor: isError ? const Color(0xFFEF4444) : const Color(0xFF059669),
+      behavior: SnackBarBehavior.floating,
+    ));
   }
 
   @override

@@ -1,8 +1,12 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../providers/auth_provider.dart';
+import '../services/auth_service.dart';
+import '../services/dio_client.dart';
+import '../services/storage_service.dart';
 import '../widgets/loading_overlay.dart';
 import '../widgets/animations.dart';
 import '../app_theme.dart';
@@ -18,9 +22,22 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _emailCtrl = TextEditingController();
   final _passCtrl = TextEditingController();
   bool _obscure = true;
+  bool _wakingServer = false;
+  Timer? _waitTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    DioClient.warmUpServer();
+    final savedEmail = StorageService.getLastEmail();
+    if (savedEmail != null && savedEmail.isNotEmpty) {
+      _emailCtrl.text = savedEmail;
+    }
+  }
 
   @override
   void dispose() {
+    _waitTimer?.cancel();
     _emailCtrl.dispose();
     _passCtrl.dispose();
     super.dispose();
@@ -29,14 +46,41 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
     FocusScope.of(context).unfocus();
+    _waitTimer?.cancel();
+    setState(() => _wakingServer = false);
+    _waitTimer = Timer(const Duration(seconds: 4), () {
+      if (mounted && ref.read(authStateProvider).isLoading) {
+        setState(() => _wakingServer = true);
+      }
+    });
+
     await ref.read(authStateProvider.notifier).login(
           email: _emailCtrl.text.trim(),
           password: _passCtrl.text,
         );
+    _waitTimer?.cancel();
     if (!mounted) return;
+    if (_wakingServer) setState(() => _wakingServer = false);
     final s = ref.read(authStateProvider);
     if (s.isAuthenticated) context.go('/home');
     if (s.error != null) _showError(s.error!);
+  }
+
+  Future<void> _forgotPassword() async {
+    final email = _emailCtrl.text.trim().toLowerCase();
+    if (email.isEmpty || !email.contains('@')) {
+      _showError('Enter your email address first to reset your password.');
+      return;
+    }
+    FocusScope.of(context).unfocus();
+    try {
+      await AuthService().forgotPassword(email);
+      if (!mounted) return;
+      context.push('/otp', extra: email);
+    } catch (_) {
+      if (!mounted) return;
+      _showError('Could not send reset code. Please check your connection.');
+    }
   }
 
   void _showError(String msg) {
@@ -162,10 +206,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         Align(
                           alignment: Alignment.centerRight,
                           child: GestureDetector(
-                            onTap: () {
-                              final email = _emailCtrl.text.trim();
-                              context.push('/otp', extra: email.isEmpty ? 'user@example.com' : email);
-                            },
+                            onTap: _forgotPassword,
                             child: Text('Forgot Password?',
                                 style: GoogleFonts.outfit(
                                     fontSize: 13,
@@ -181,6 +222,19 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           isLoading: state.isLoading,
                           onTap: state.isLoading ? null : _submit,
                         ),
+                        if (_wakingServer && state.isLoading) ...[
+                          const SizedBox(height: 10),
+                          Center(
+                            child: Text(
+                              'Waking up server, almost ready...',
+                              style: GoogleFonts.outfit(
+                                fontSize: 12,
+                                color: context.textSec,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ),
+                        ],
                         const SizedBox(height: 24),
 
                         // ── Divider ───────────────────────────────
@@ -345,7 +399,19 @@ class _GoogleButton extends StatelessWidget {
     final isDark = context.isDark;
     return PressButton(
       scaleDown: 0.98,
-      onTap: () {},
+      onTap: () {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Google Sign-In is coming soon. Please sign in with email & password.',
+              style: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeight.w500),
+            ),
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            margin: const EdgeInsets.fromLTRB(16, 0, 16, 20),
+          ),
+        );
+      },
       child: Container(
         width: double.infinity,
         height: 54,

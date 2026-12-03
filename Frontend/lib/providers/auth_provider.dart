@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dio/dio.dart';
 import '../models/user_model.dart';
 import '../services/auth_service.dart';
+import '../services/dio_client.dart';
 import '../services/storage_service.dart';
 
 class AuthState {
@@ -46,6 +47,8 @@ class AuthNotifier extends StateNotifier<AuthState> {
   /// - If expired: clear all session data → go to login.
   /// A background network refresh is done silently after restoring from cache.
   Future<void> _init() async {
+    // Wake up Render server immediately in the background
+    DioClient.warmUpServer();
     try {
       if (StorageService.isSessionValid()) {
         // Restore from local cache — instant, no spinner
@@ -106,7 +109,12 @@ class AuthNotifier extends StateNotifier<AuthState> {
   }) async {
     state = state.copyWith(isLoading: true, error: null);
     try {
-      final data = await _service.register(name: name, email: email, password: password);
+      final cleanEmail = email.trim().toLowerCase();
+      final data = await _service.register(
+        name: name.trim(),
+        email: cleanEmail,
+        password: password,
+      );
       final user = UserModel.fromJson(data['user']);
       // Persist 7-day session
       await StorageService.saveSession(
@@ -114,8 +122,9 @@ class AuthNotifier extends StateNotifier<AuthState> {
         refreshToken: data['refreshToken'],
         userId: user.id,
       );
+      await StorageService.saveLastEmail(cleanEmail);
       await StorageService.saveUserCache(user.toJson());
-      state = state.copyWith(user: user, isLoading: false);
+      state = state.copyWith(user: user, isLoading: false, initialized: true);
     } catch (e) {
       state = state.copyWith(isLoading: false, error: _parseError(e));
     }
@@ -124,7 +133,8 @@ class AuthNotifier extends StateNotifier<AuthState> {
   Future<void> login({required String email, required String password}) async {
     state = state.copyWith(isLoading: true, error: null);
     try {
-      final rawData = await _service.loginRaw(email: email, password: password);
+      final cleanEmail = email.trim().toLowerCase();
+      final rawData = await _service.loginRaw(email: cleanEmail, password: password);
       final user = UserModel.fromJson(rawData['user']);
       // Persist 7-day session
       await StorageService.saveSession(
@@ -132,8 +142,9 @@ class AuthNotifier extends StateNotifier<AuthState> {
         refreshToken: rawData['refreshToken'],
         userId: user.id,
       );
+      await StorageService.saveLastEmail(cleanEmail);
       await StorageService.saveUserCache(user.toJson());
-      state = state.copyWith(user: user, isLoading: false);
+      state = state.copyWith(user: user, isLoading: false, initialized: true);
     } catch (e) {
       state = state.copyWith(isLoading: false, error: _parseError(e));
     }
@@ -168,12 +179,29 @@ class AuthNotifier extends StateNotifier<AuthState> {
   String _parseError(dynamic e) {
     if (e is DioException) {
       if (e.type == DioExceptionType.connectionTimeout ||
+          e.type == DioExceptionType.sendTimeout ||
           e.type == DioExceptionType.receiveTimeout) {
-        return 'Connection timed out. Please check your internet.';
+        return 'Server is taking too long to respond. Please try again.';
+      }
+      if (e.type == DioExceptionType.connectionError) {
+        return 'Cannot reach server. Please check your internet connection.';
+      }
+      if (e.response?.statusCode == 429) {
+        return 'Too many attempts. Please wait a minute and try again.';
       }
       final data = e.response?.data;
       if (data is Map && data['error'] != null) {
-        return data['error']['message'] ?? 'Authentication failed';
+        final err = data['error'];
+        if (err is Map) {
+          final details = err['details'];
+          if (details is List && details.isNotEmpty && details.first is Map) {
+            return details.first['message']?.toString() ??
+                err['message']?.toString() ??
+                'Authentication failed';
+          }
+          return err['message']?.toString() ?? 'Authentication failed';
+        }
+        return err.toString();
       }
       return e.response?.statusMessage ?? 'Something went wrong. Please try again.';
     }

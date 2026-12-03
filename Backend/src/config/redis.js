@@ -4,7 +4,13 @@ const RedisMock = require('ioredis-mock');
 let client;
 
 const connectRedis = async () => {
-  console.log('Attempting to connect to Redis at:', process.env.REDIS_URL);
+  if (!process.env.REDIS_URL) {
+    console.warn('REDIS_URL not set, using Redis mock.');
+    client = new RedisMock();
+    return;
+  }
+
+  console.log('Attempting to connect to Redis...');
   try {
     const realClient = new Redis(process.env.REDIS_URL, {
       maxRetriesPerRequest: 1,
@@ -14,25 +20,21 @@ const connectRedis = async () => {
       retryStrategy: () => null, // Stop reconnecting on error
     });
 
-    realClient.on('error', (err) => {
+    realClient.on('error', () => {
       // Suppress unhandled error events
     });
 
-    // Don't await forever, if it's down, it will catch in next tick or error event
-    realClient.connect().then(() => {
-      client = realClient;
-      console.log('Redis connected successfully.');
-    }).catch((err) => {
-      console.warn('Redis connection failed async, using mock.');
-      realClient.disconnect();
-      client = new RedisMock();
-    });
-    
-    // Assign immediately so it's available while connecting
+    await Promise.race([
+      realClient.connect(),
+      new Promise((_, reject) =>
+        setTimeout(() => reject(new Error('Redis connect timeout')), 2500)
+      ),
+    ]);
+
     client = realClient;
-    console.log('Redis client initialized (checking connection...)');
+    console.log('Redis connected successfully.');
   } catch (err) {
-    console.warn('Failed to initialize Redis client. Using mock.');
+    console.warn('Redis connection failed, using mock:', err.message);
     client = new RedisMock();
   }
 };

@@ -1,4 +1,4 @@
-const { getOpenAIClient } = require('../config/openai');
+const { createCompletionWithFallback } = require('../config/openai');
 const AiConversation = require('../models/AiConversation');
 const StudySession = require('../models/StudySession');
 const PerformanceData = require('../models/PerformanceData');
@@ -34,7 +34,6 @@ const buildUserContext = async (userId) => {
 };
 
 const chat = async (userId, { message, conversationId, subject }) => {
-  const openai = getOpenAIClient();
   let conversation;
 
   if (conversationId) {
@@ -59,24 +58,11 @@ const chat = async (userId, { message, conversationId, subject }) => {
     { role: 'user', content: message },
   ];
 
-  let response;
-  try {
-    response = await openai.chat.completions.create({
-      model: 'llama-3.3-70b-versatile',
-      messages: apiMessages,
-      max_tokens: 1024,
-      temperature: 0.7,
-    });
-  } catch (err) {
-    console.error('Groq Primary Model Error:', err.message);
-    // Fallback to a smaller/faster model if rate-limited or decommissioned
-    response = await openai.chat.completions.create({
-      model: 'llama-3.1-8b-instant',
-      messages: apiMessages,
-      max_tokens: 1024,
-      temperature: 0.7,
-    });
-  }
+  const response = await createCompletionWithFallback({
+    messages: apiMessages,
+    maxTokens: 1500,
+    temperature: 0.7,
+  });
 
   const assistantMessage = response.choices[0].message.content;
   const tokensUsed = response.usage?.total_tokens || 0;
@@ -91,9 +77,8 @@ const chat = async (userId, { message, conversationId, subject }) => {
 };
 
 const uploadNotes = async (userId, fileObj, subject) => {
-  const openai = getOpenAIClient();
   let extractedText = '';
-  
+
   if (fileObj.mimetype === 'application/pdf') {
     try {
       const data = await pdfParse(fileObj.buffer);
@@ -102,26 +87,11 @@ const uploadNotes = async (userId, fileObj, subject) => {
       throw new AppError('Failed to parse PDF document', 400);
     }
   } else if (fileObj.mimetype.startsWith('image/')) {
-    try {
-      const base64Image = fileObj.buffer.toString('base64');
-      const response = await openai.chat.completions.create({
-        model: 'llama-3.2-11b-vision-preview',
-        messages: [
-          {
-            role: 'user',
-            content: [
-              { type: 'text', text: 'Extract and return all the text visible in this image. Do not add any extra commentary.' },
-              { type: 'image_url', image_url: { url: `data:${fileObj.mimetype};base64,${base64Image}` } }
-            ]
-          }
-        ],
-        max_tokens: 2000,
-      });
-      extractedText = response.choices[0].message.content;
-    } catch (err) {
-      console.error('Vision Model Error:', err.message);
-      throw new AppError('Failed to process image document', 400);
-    }
+    throw new AppError(
+      'Image OCR is temporarily unavailable. Please upload a PDF document instead.',
+      400,
+      'UNSUPPORTED_IMAGE_OCR'
+    );
   } else {
     throw new AppError('Unsupported file type', 400);
   }
@@ -142,20 +112,11 @@ const uploadNotes = async (userId, fileObj, subject) => {
     { role: 'user', content: 'I have uploaded my notes. Please give me a brief 3-sentence summary of what these notes are about, and ask me if I want to be quizzed on them or if I want you to explain a specific part.' }
   ];
 
-  let response;
-  try {
-    response = await openai.chat.completions.create({
-      model: 'llama-3.3-70b-versatile',
-      messages: apiMessages,
-      max_tokens: 500,
-    });
-  } catch (err) {
-    response = await openai.chat.completions.create({
-      model: 'llama-3.1-8b-instant',
-      messages: apiMessages,
-      max_tokens: 500,
-    });
-  }
+  const response = await createCompletionWithFallback({
+    messages: apiMessages,
+    maxTokens: 1200,
+    temperature: 0.6,
+  });
 
   const assistantMessage = response.choices[0].message.content;
   
@@ -166,7 +127,6 @@ const uploadNotes = async (userId, fileObj, subject) => {
 };
 
 const explain = async (userId, { concept, subject }) => {
-  const openai = getOpenAIClient();
   const prompt = `Explain the concept of "${concept}" in the context of ${subject}. 
 Use simple language, examples, and analogies a student would understand.`;
 
@@ -175,27 +135,14 @@ Use simple language, examples, and analogies a student would understand.`;
   const cached = await redis.get(cacheKey);
   if (cached) return JSON.parse(cached);
 
-  let response;
-  try {
-    response = await openai.chat.completions.create({
-      model: 'llama-3.3-70b-versatile',
-      messages: [
-        { role: 'system', content: SYSTEM_PROMPT },
-        { role: 'user', content: prompt },
-      ],
-      max_tokens: 800,
-    });
-  } catch (err) {
-    console.error('Groq Explain Model Error:', err.message);
-    response = await openai.chat.completions.create({
-      model: 'llama-3.1-8b-instant',
-      messages: [
-        { role: 'system', content: SYSTEM_PROMPT },
-        { role: 'user', content: prompt },
-      ],
-      max_tokens: 800,
-    });
-  }
+  const response = await createCompletionWithFallback({
+    messages: [
+      { role: 'system', content: SYSTEM_PROMPT },
+      { role: 'user', content: prompt },
+    ],
+    maxTokens: 1500,
+    temperature: 0.7,
+  });
 
   const explanation = response.choices[0].message.content;
   await redis.setex(cacheKey, 3600, JSON.stringify({ explanation }));
@@ -204,20 +151,18 @@ Use simple language, examples, and analogies a student would understand.`;
 };
 
 const generateQuiz = async (userId, { subject, chapter, topic, difficulty = 'intermediate', count = 5 }) => {
-  const openai = getOpenAIClient();
-
   const prompt = `Generate ${count} multiple-choice questions on "${topic || chapter || subject}" 
 for difficulty level: ${difficulty}. 
-Return as JSON array: [{ "question": "...", "options": ["A","B","C","D"], "answer": "A", "explanation": "..." }]`;
+Return as JSON object: { "questions": [{ "question": "...", "options": ["A","B","C","D"], "answer": "A", "explanation": "..." }] }`;
 
-  const response = await openai.chat.completions.create({
-    model: 'llama-3.3-70b-versatile',
+  const response = await createCompletionWithFallback({
     messages: [
-      { role: 'system', content: SYSTEM_PROMPT },
+      { role: 'system', content: `${SYSTEM_PROMPT}\nAlways respond with ONLY valid JSON.` },
       { role: 'user', content: prompt },
     ],
-    max_tokens: 2000,
-    response_format: { type: 'json_object' },
+    maxTokens: 2500,
+    temperature: 0.5,
+    jsonMode: true,
   });
 
   const parsed = JSON.parse(response.choices[0].message.content);
@@ -254,16 +199,15 @@ const submitQuiz = async (userId, quizId, answers) => {
 };
 
 const getRecommendations = async (userId) => {
-  const openai = getOpenAIClient();
   const userContext = await buildUserContext(userId);
 
-  const response = await openai.chat.completions.create({
-    model: 'llama-3.3-70b-versatile',
+  const response = await createCompletionWithFallback({
     messages: [
       { role: 'system', content: SYSTEM_PROMPT },
       { role: 'user', content: `Based on this student's profile, give 3 specific, actionable study recommendations for this week:\n${userContext}` },
     ],
-    max_tokens: 500,
+    maxTokens: 1200,
+    temperature: 0.7,
   });
 
   return { recommendations: response.choices[0].message.content };
@@ -284,7 +228,6 @@ const getConversation = async (userId, conversationId) => {
 };
 
 const getSubjectInfo = async (subject) => {
-  const openai = getOpenAIClient();
   const redis = getRedisClient();
 
   const cacheKey = `ai:subjectinfo:${crypto.createHash('md5').update(subject.toLowerCase()).digest('hex')}`;
@@ -311,25 +254,12 @@ Rules:
 - questions should be realistic, exam-style questions
 - Return ONLY valid JSON, no explanation text`;
 
-  let response;
-  try {
-    response = await openai.chat.completions.create({
-      model: 'llama-3.3-70b-versatile',
-      messages: [{ role: 'user', content: prompt }],
-      max_tokens: 2000,
-      temperature: 0.3,
-      response_format: { type: 'json_object' },
-    });
-  } catch (err) {
-    console.error('Groq subject info error, falling back:', err.message);
-    response = await openai.chat.completions.create({
-      model: 'llama-3.1-8b-instant',
-      messages: [{ role: 'user', content: prompt }],
-      max_tokens: 2000,
-      temperature: 0.3,
-      response_format: { type: 'json_object' },
-    });
-  }
+  const response = await createCompletionWithFallback({
+    messages: [{ role: 'user', content: prompt }],
+    maxTokens: 2500,
+    temperature: 0.3,
+    jsonMode: true,
+  });
 
   const parsed = JSON.parse(response.choices[0].message.content);
   const result = {

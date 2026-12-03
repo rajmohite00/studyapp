@@ -173,11 +173,14 @@ class ProfileScreen extends ConsumerWidget {
               _MI(icon: Icons.settings_outlined,         label: 'Settings',
                   onTap: () => context.push('/settings')),
               _MI(icon: Icons.help_outline_rounded,      label: 'Help & Support',
-                  onTap: () {}),
+                  onTap: () => _showInfoDialog(context, 'Help & Support',
+                      'Need help with your study plan or tests? Ask the AI Tutor anytime or reach out to support@studycoach.app.')),
               _MI(icon: Icons.security_outlined,         label: 'Privacy Policy',
-                  onTap: () {}),
+                  onTap: () => _showInfoDialog(context, 'Privacy Policy',
+                      'Your study plans, test history, and chat sessions are stored securely and used only to personalize your learning experience.')),
               _MI(icon: Icons.info_outline_rounded,      label: 'About',
-                  onTap: () {}),
+                  onTap: () => _showInfoDialog(context, 'StudyCoach AI v1.0.0',
+                      'Your personal AI study coach with smart exam planning, practice tests, and AI tutoring.')),
             ]),
           ),
           const SizedBox(height: 24),
@@ -211,6 +214,28 @@ class ProfileScreen extends ConsumerWidget {
           Text('StudyCoach AI  v1.0.0', style: GoogleFonts.outfit(
               fontSize: 11, color: context.textLt)),
         ]),
+      ),
+    );
+  }
+
+  void _showInfoDialog(BuildContext context, String title, String message) {
+    showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        backgroundColor: context.cardBg,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text(title, style: GoogleFonts.outfit(
+            fontWeight: FontWeight.w800, fontSize: 18, color: context.textPri)),
+        content: Text(message,
+            style: GoogleFonts.outfit(color: context.textSec, fontSize: 14, height: 1.5)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text('Close', style: GoogleFonts.outfit(
+                color: context.isDark ? const Color(0xFF9B8DF7) : AppColors.primary,
+                fontWeight: FontWeight.w700)),
+          ),
+        ],
       ),
     );
   }

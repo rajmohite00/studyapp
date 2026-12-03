@@ -124,13 +124,11 @@ ${subjectLines}
 Return ONLY a JSON array like: ["suggestion 1", "suggestion 2", "suggestion 3"]`;
 
   try {
-    const { getOpenAIClient } = require('../config/openai');
-    const openai = getOpenAIClient();
+    const { createCompletionWithFallback } = require('../config/openai');
 
-    const response = await openai.chat.completions.create({
-      model: 'llama-3.3-70b-versatile',
+    const response = await createCompletionWithFallback({
       messages: [{ role: 'user', content: prompt }],
-      max_tokens: 300,
+      maxTokens: 1200,
       temperature: 0.6,
     });
 

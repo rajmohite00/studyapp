@@ -50,9 +50,24 @@ CustomTransitionPage<T> _fade<T>({
       },
     );
 
+class _AuthRouterNotifier extends ChangeNotifier {
+  _AuthRouterNotifier(Ref ref) {
+    ref.listen<AuthState>(authStateProvider, (prev, next) {
+      if (prev?.isAuthenticated != next.isAuthenticated ||
+          prev?.initialized != next.initialized) {
+        notifyListeners();
+      }
+    });
+  }
+}
+
 final routerProvider = Provider<GoRouter>((ref) {
+  final refreshNotifier = _AuthRouterNotifier(ref);
+  ref.onDispose(refreshNotifier.dispose);
+
   return GoRouter(
     initialLocation: '/splash',
+    refreshListenable: refreshNotifier,
     redirect: (context, state) {
       final auth = ref.read(authStateProvider);
       final isAuth = auth.isAuthenticated;
@@ -75,7 +90,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           pageBuilder: (c, s) => _fade(context: c, state: s, child: const SignupScreen())),
       GoRoute(path: '/otp',
           pageBuilder: (c, s) => _fade(context: c, state: s,
-              child: OtpScreen(email: s.extra as String))),
+              child: OtpScreen(email: (s.extra as String?) ?? ''))),
       GoRoute(path: '/profile-setup',
           pageBuilder: (c, s) => _fade(context: c, state: s, child: const ProfileSetupScreen())),
 
@@ -94,7 +109,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               child: const HomeScreen(initialTab: 2))),
       GoRoute(path: '/ai/quiz',
           pageBuilder: (c, s) => _fade(context: c, state: s,
-              child: QuizScreen(quizData: s.extra as Map<String, dynamic>))),
+              child: QuizScreen(quizData: (s.extra as Map<String, dynamic>?) ?? const {}))),
 
       // ── Exam Planner ──────────────────────────────────
       GoRoute(path: '/exam-planner',
@@ -103,7 +118,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           pageBuilder: (c, s) => _fade(context: c, state: s, child: const ExamPlannerSetupScreen())),
       GoRoute(path: '/exam-planner/subject-info',
           pageBuilder: (c, s) => _fade(context: c, state: s,
-              child: SubjectInfoScreen(subject: s.extra as String))),
+              child: SubjectInfoScreen(subject: (s.extra as String?) ?? 'General'))),
 
       // ── Profile ───────────────────────────────────────
       GoRoute(path: '/profile',

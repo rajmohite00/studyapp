@@ -1,4 +1,4 @@
-const { getOpenAIClient } = require('../config/openai');
+const { createCompletionWithFallback } = require('../config/openai');
 const Test = require('../models/Test');
 const { AppError } = require('../middlewares/errorMiddleware');
 
@@ -66,47 +66,16 @@ const safeParseJson = (raw) => {
 
 // ── Groq caller with retry + fallback ─────────────────────────────────────────
 const callGroq = async (messages, opts = {}) => {
-  const openai = getOpenAIClient();
-  const primaryModel  = 'llama-3.3-70b-versatile';
-  const fallbackModel = 'llama-3.1-8b-instant';
-
-  // Try primary model up to 2 times
-  for (let attempt = 0; attempt < 2; attempt++) {
-    try {
-      const res = await openai.chat.completions.create({
-        model: primaryModel,
-        messages,
-        max_tokens: opts.maxTokens || 4000,
-        temperature: opts.temperature ?? 0.7,
-        ...(opts.jsonMode ? { response_format: { type: 'json_object' } } : {}),
-      });
-      const content = res.choices[0].message.content;
-      if (content && content.trim().length > 0) return content;
-      throw new Error('Empty response from primary model');
-    } catch (err) {
-      console.error(`[testService] Primary attempt ${attempt + 1} failed:`, err.message);
-      if (attempt === 0) {
-        // Short wait before retry
-        await new Promise(r => setTimeout(r, 2000));
-      }
-    }
-  }
-
-  // Fallback to smaller model
   try {
-    console.log('[testService] Falling back to', fallbackModel);
-    const res = await openai.chat.completions.create({
-      model: fallbackModel,
+    const res = await createCompletionWithFallback({
       messages,
-      max_tokens: opts.maxTokens || 4000,
+      maxTokens: opts.maxTokens || 4000,
       temperature: opts.temperature ?? 0.7,
-      ...(opts.jsonMode ? { response_format: { type: 'json_object' } } : {}),
+      jsonMode: Boolean(opts.jsonMode),
     });
-    const content = res.choices[0].message.content;
-    if (content && content.trim().length > 0) return content;
-    throw new Error('Empty response from fallback model');
+    return res.choices[0].message.content;
   } catch (err) {
-    console.error('[testService] Fallback also failed:', err.message);
+    console.error('[testService] All Groq models failed:', err.message);
     throw new AppError(
       'AI service is temporarily unavailable. Please try again in a moment.',
       503,
