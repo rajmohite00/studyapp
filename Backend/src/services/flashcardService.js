@@ -1,5 +1,5 @@
 const Flashcard = require('../models/Flashcard');
-const { createCompletionWithFallback } = require('../config/openai');
+const { createCompletionWithFallback, safeParseJson } = require('../config/openai');
 const { AppError } = require('../middlewares/errorMiddleware');
 
 // SuperMemo-2 (SM-2) Spaced Repetition Algorithm
@@ -49,9 +49,9 @@ Return ONLY a valid JSON object exactly like this:
 
   let cards = [];
   try {
-    const parsed = JSON.parse(response.choices[0].message.content);
+    const parsed = safeParseJson(response.choices[0].message.content);
     // Handle both { "cards": [...] } and [...] formats just in case
-    cards = Array.isArray(parsed) ? parsed : (parsed.flashcards || parsed.cards || Object.values(parsed)[0]);
+    cards = Array.isArray(parsed) ? parsed : (parsed.flashcards || parsed.cards || Object.values(parsed)[0] || []);
   } catch (e) {
     throw new AppError('Failed to parse AI flashcards', 500, 'AI_PARSE_ERROR');
   }

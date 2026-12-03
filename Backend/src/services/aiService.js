@@ -1,4 +1,4 @@
-const { createCompletionWithFallback } = require('../config/openai');
+const { createCompletionWithFallback, safeParseJson } = require('../config/openai');
 const AiConversation = require('../models/AiConversation');
 const StudySession = require('../models/StudySession');
 const PerformanceData = require('../models/PerformanceData');
@@ -165,8 +165,8 @@ Return as JSON object: { "questions": [{ "question": "...", "options": ["A","B",
     jsonMode: true,
   });
 
-  const parsed = JSON.parse(response.choices[0].message.content);
-  const questions = parsed.questions || parsed;
+  const parsed = safeParseJson(response.choices[0].message.content);
+  const questions = Array.isArray(parsed) ? parsed : (parsed.questions || []);
 
   const conversation = await AiConversation.create({
     userId,
@@ -261,7 +261,7 @@ Rules:
     jsonMode: true,
   });
 
-  const parsed = JSON.parse(response.choices[0].message.content);
+  const parsed = safeParseJson(response.choices[0].message.content);
   const result = {
     subject,
     topics: parsed.topics || [],

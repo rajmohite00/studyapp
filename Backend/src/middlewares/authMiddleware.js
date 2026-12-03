@@ -19,7 +19,7 @@ const authenticate = async (req, res, next) => {
     }
 
     const decoded = verifyAccessToken(token);
-    req.user = decoded; // { sub, email, role, iat, exp }
+    req.user = { ...decoded, id: decoded.sub }; // { sub, id, email, role, iat, exp }
     next();
   } catch (err) {
     if (err.name === 'TokenExpiredError') {

@@ -1,4 +1,4 @@
-const { createCompletionWithFallback } = require('../config/openai');
+const { createCompletionWithFallback, safeParseJson } = require('../config/openai');
 const Test = require('../models/Test');
 const { AppError } = require('../middlewares/errorMiddleware');
 
@@ -30,38 +30,10 @@ const normaliseType = (raw) => {
 };
 
 // ── Robust JSON parser ─────────────────────────────────────────────────────────
-// Handles: plain JSON, ```json blocks, JSON buried after prose text
-const safeParseJson = (raw) => {
-  if (!raw) throw new Error('Empty AI response');
-  let text = raw.trim();
-
-  // 1. Try to extract from a code fence first
-  const fenceMatch = text.match(/```(?:json)?\s*([\s\S]+?)\s*```/);
-  if (fenceMatch) {
-    try { return JSON.parse(fenceMatch[1].trim()); } catch (_) {}
-  }
-
-  // 2. Try parsing the whole thing as-is
-  try { return JSON.parse(text); } catch (_) {}
-
-  // 3. Find the first '{' and last '}' and try that substring
-  const first = text.indexOf('{');
-  const last  = text.lastIndexOf('}');
-  if (first !== -1 && last > first) {
-    try { return JSON.parse(text.slice(first, last + 1)); } catch (_) {}
-  }
-
-  // 4. Find first '[' and last ']'
-  const arrFirst = text.indexOf('[');
-  const arrLast  = text.lastIndexOf(']');
-  if (arrFirst !== -1 && arrLast > arrFirst) {
-    try {
-      const arr = JSON.parse(text.slice(arrFirst, arrLast + 1));
-      return { questions: arr };
-    } catch (_) {}
-  }
-
-  throw new Error(`Could not parse AI response as JSON. Raw (first 200): ${text.slice(0, 200)}`);
+// Re-exported from config/openai.js; array fallback wraps as { questions: arr }.
+const parseTestJson = (raw) => {
+  const parsed = safeParseJson(raw);
+  return Array.isArray(parsed) ? { questions: parsed } : parsed;
 };
 
 // ── Groq caller with retry + fallback ─────────────────────────────────────────
@@ -141,7 +113,7 @@ Respond with ONLY this JSON structure, nothing else:
 
   let parsed;
   try {
-    parsed = safeParseJson(raw);
+    parsed = parseTestJson(raw);
   } catch (parseErr) {
     console.error('[testService] JSON parse failed:', parseErr.message, '\nRaw:', raw.slice(0, 300));
     throw new AppError(
@@ -365,8 +337,8 @@ Wrong answers:\n${wrongQuestions || 'None — all correct!'}`.trim();
   ]);
 
   let analysisData = {}, revisionData = {};
-  try { analysisData = safeParseJson(analysisRaw); } catch (e) { console.error('Analysis parse error', e.message); }
-  try { revisionData = safeParseJson(revisionRaw); } catch (e) { console.error('Revision parse error', e.message); }
+  try { analysisData = parseTestJson(analysisRaw); } catch (e) { console.error('Analysis parse error', e.message); }
+  try { revisionData = parseTestJson(revisionRaw); } catch (e) { console.error('Revision parse error', e.message); }
 
   test.aiAnalysis = {
     overallPerformance:   analysisData.overallPerformance   || '',
