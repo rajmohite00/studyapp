@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../providers/theme_provider.dart';
 import '../providers/auth_provider.dart';
 import '../widgets/animations.dart';
+import '../widgets/app_logo.dart';
 import '../app_theme.dart';
 
 // ── Extra prefs providers ─────────────────────────────────────────────────────
@@ -321,13 +322,7 @@ class SettingsScreen extends ConsumerWidget {
         title: Text('StudyCoach AI', style: GoogleFonts.outfit(
             fontWeight: FontWeight.w800, color: titleC)),
         content: Column(mainAxisSize: MainAxisSize.min, children: [
-          Container(
-            width: 64, height: 64,
-            decoration: BoxDecoration(
-                gradient: AppColors.heroGradient,
-                borderRadius: BorderRadius.circular(18)),
-            child: const Icon(Icons.school_rounded, color: Colors.white, size: 32),
-          ),
+          const AppLogo(size: 64, borderRadius: 18),
           const SizedBox(height: 14),
           Text('Version 1.0.0', style: GoogleFonts.outfit(
               color: subC, fontSize: 13)),

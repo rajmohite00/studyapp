@@ -9,6 +9,7 @@ import '../services/dio_client.dart';
 import '../services/storage_service.dart';
 import '../widgets/loading_overlay.dart';
 import '../widgets/animations.dart';
+import '../widgets/app_logo.dart';
 import '../app_theme.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
@@ -122,17 +123,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         const SizedBox(height: 48),
 
                         // ── Brand logo ───────────────────────────
-                        Center(
-                          child: Container(
-                            width: 68,
-                            height: 68,
-                            decoration: BoxDecoration(
-                              color: isDark ? AppColors.primary.withValues(alpha: 0.22) : AppColors.primaryLight,
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: Icon(Icons.school_rounded,
-                                color: isDark ? const Color(0xFF9B8DF7) : AppColors.primary, size: 32),
-                          ),
+                        const Center(
+                          child: AppLogo(size: 72, borderRadius: 20),
                         ),
                         const SizedBox(height: 20),
 

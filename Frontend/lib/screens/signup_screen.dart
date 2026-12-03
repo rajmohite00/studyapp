@@ -7,6 +7,7 @@ import '../providers/auth_provider.dart';
 import '../services/dio_client.dart';
 import '../widgets/loading_overlay.dart';
 import '../widgets/animations.dart';
+import '../widgets/app_logo.dart';
 import '../app_theme.dart';
 
 class SignupScreen extends ConsumerStatefulWidget {
@@ -105,14 +106,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                     ),
                     const SizedBox(height: 36),
 
-                    Container(
-                      width: 52, height: 52,
-                      decoration: BoxDecoration(
-                          color: AppColors.primary,
-                          borderRadius: BorderRadius.circular(14)),
-                      child: const Icon(Icons.school_rounded,
-                          color: Colors.white, size: 26),
-                    ),
+                    const AppLogo(size: 56, borderRadius: 15),
                     const SizedBox(height: 20),
                     Text('Create account',
                         style: GoogleFonts.outfit(

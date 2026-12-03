@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../providers/auth_provider.dart';
 import '../services/storage_service.dart';
+import '../widgets/app_logo.dart';
 import '../app_theme.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
@@ -102,11 +103,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(
-                Icons.school_rounded,
-                size: 72,
-                color: Colors.white,
-              ),
+              const AppLogo(size: 88, borderRadius: 24),
               const SizedBox(height: 24),
               FittedBox(
                 fit: BoxFit.scaleDown,

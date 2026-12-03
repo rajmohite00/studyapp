@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../widgets/animations.dart';
+import '../widgets/app_logo.dart';
 import '../app_theme.dart';
 
 class WelcomeScreen extends StatelessWidget {
@@ -22,15 +23,7 @@ class WelcomeScreen extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(24, 20, 24, 0),
                 child: Row(children: [
-                  Container(
-                    width: 38, height: 38,
-                    decoration: BoxDecoration(
-                      color: AppColors.primary,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: const Icon(Icons.school_rounded,
-                        color: Colors.white, size: 20),
-                  ),
+                  const AppLogo(size: 38, borderRadius: 10, showShadow: false),
                   const SizedBox(width: 10),
                   Text('StudyCoach',
                       style: GoogleFonts.outfit(
